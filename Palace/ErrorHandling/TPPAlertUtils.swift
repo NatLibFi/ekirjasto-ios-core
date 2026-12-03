@@ -193,7 +193,7 @@ import UIKit
 
     vc.present(alertController, animated: animated, completion: completion)
     if let msg = alertController.message {
-      Log.info(#file, msg)
+      Log.debug(#file, "Presented alert: \(msg)")
     }
   }
 }

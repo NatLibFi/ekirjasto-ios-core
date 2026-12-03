@@ -606,14 +606,17 @@ protocol AnnotationsManager {
     let task = URLSession.shared.dataTask(with: request) { (data, response, error) in
       let response = response as? HTTPURLResponse
       if response?.statusCode == 200 {
-        Log.info(#file, "200: DELETE bookmark success")
+        Log.debug(#file, "Bookmark deletion succeeded.")
         completionHandler(true)
       } else if let code = response?.statusCode {
         Log.error(#file, "DELETE bookmark failed with server response code: \(code)")
         completionHandler(false)
       } else {
-        guard let error = error as NSError? else { return }
-        Log.error(#file, "DELETE bookmark Request Failed with Error Code: \(error.code). Description: \(error.localizedDescription)")
+        if let error = error as NSError? {
+          Log.error(#file, "Bookmark deletion request failed with error code \(error.code): \(error.localizedDescription)")
+        } else {
+          Log.error(#file, "Bookmark deletion request returned no HTTP response or error.")
+        }
         completionHandler(false)
       }
     }

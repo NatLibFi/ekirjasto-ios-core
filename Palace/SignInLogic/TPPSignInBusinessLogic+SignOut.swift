@@ -87,9 +87,9 @@ func performLogOut() {
       // Set the fresh Adobe token info into the user account so that the
       // following `deauthorizeDevice` call can use it.
       self.userAccount.setLicensor(drm.licensor)
-      Log.info(#file, "\nLicensory token updated to \(clientToken) for adobe user ID \(self.userAccount.userID ?? "N/A")")
+      Log.debug(#file, "Adobe licensor token was received and stored for sign-out.")
     } else {
-      Log.error(#file, "\nLicensor token invalid: \(profileDoc.toJson())")
+      Log.error(#file, "Adobe licensor token was missing or invalid during sign-out.")
     }
 
     self.deauthorizeDevice()
@@ -181,14 +181,7 @@ func performLogOut() {
     let adobeUserID = userAccount.userID
     let adobeDeviceID = userAccount.deviceID
  
-    Log.info(#file, """
-    ***DRM Deactivation Attempt***
-    Licensor: \(licensor)
-    Token Username: \(tokenUsername ?? "N/A")
-    Token Password: \(tokenPassword ?? "N/A")
-    AdobeUserID: \(adobeUserID ?? "N/A")
-    AdobeDeviceID: \(adobeDeviceID ?? "N/A")
-    """)
+    Log.debug(#file, "Starting DRM deactivation during sign-out.")
 
     if let drmAuthorizer = drmAuthorizer {
       drmAuthorizer.deauthorize(
@@ -197,18 +190,15 @@ func performLogOut() {
         userID: adobeUserID,
         deviceID: adobeDeviceID) { [weak self] success, error in
           if success {
-            Log.info(#file, "*** Successful DRM Deactivation ***")
+            Log.debug(#file, "DRM deactivation succeeded.")
           } else {
             // Even though we failed, let the user continue to log out.
             // The most likely reason is a user changing their PIN.
-            TPPErrorLogger.logError(error,
-                                     summary: "User lost an activation on signout: ADEPT error",
-                                     metadata: [
-                                      "AdobeUserID": adobeUserID ?? "N/A",
-                                      "DeviceID": adobeDeviceID ?? "N/A",
-                                      "Licensor": licensor,
-                                      "AdobeTokenUsername": tokenUsername ?? "N/A",
-                                      "AdobeTokenPassword": tokenPassword ?? "N/A"])
+            TPPErrorLogger.logError(
+              error,
+              summary: "User lost an activation on signout: ADEPT error",
+              metadata: nil
+            )
           }
 
           self?.completeLogOutProcess()

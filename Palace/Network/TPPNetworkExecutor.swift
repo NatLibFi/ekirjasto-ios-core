@@ -413,7 +413,7 @@ extension TPPNetworkExecutor {
       
       guard let username = TPPUserAccount.sharedAccount().username,
             let password = TPPUserAccount.sharedAccount().pin else {
-        Log.info(#file, "Failed to refresh token due to missing credentials!")
+        Log.warn(#file, "Failed to refresh token because credentials are missing.")
         self.isRefreshing = false
         completion?(nil)
         return
@@ -451,7 +451,7 @@ extension TPPNetworkExecutor {
           completion?(nil)
           
         case .failure(let error):
-          Log.info(#file, "Failed to refresh token with error: \(error)")
+          Log.warn(#file, "Failed to refresh token: \(error.localizedDescription)")
           completion?(nil)
         }
       }
@@ -464,7 +464,7 @@ extension TPPNetworkExecutor {
       let task = retryQueue.removeFirst()
       guard let request = task.originalRequest else { continue }
       self.executeRequest(request) { _ in
-        Log.info(#file, "Task Successfully resumed after token refresh")
+        Log.debug(#file, "Request resumed successfully after token refresh.")
       }
     }
   }

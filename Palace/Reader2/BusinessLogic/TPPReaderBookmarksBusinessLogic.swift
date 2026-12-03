@@ -286,7 +286,7 @@ class TPPReaderBookmarksBusinessLogic: NSObject {
 
   private func handleBookmarksSyncFail(message: String,
                                        completion: @escaping (Bool, [TPPReadiumBookmark]) -> ()) {
-    Log.info(#file, message)
+    Log.warn(#file, message)
     
     self.bookmarks = self.bookRegistry.readiumBookmarks(forIdentifier: self.book.identifier)
     completion(false, self.bookmarks)

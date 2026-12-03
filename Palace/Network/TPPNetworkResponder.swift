@@ -179,7 +179,7 @@ extension TPPNetworkResponder: URLSessionDataDelegate {
   private func logTaskCompletion(taskID: Int, startDate: Date, metadata: inout [String: Any]) {
     let elapsed = Date().timeIntervalSince(startDate)
     metadata["elapsedTime"] = elapsed
-    Log.info(#file, "Task \(taskID) completed, elapsed time: \(elapsed) sec")
+    Log.debug(#file, "Task \(taskID) completed in \(elapsed) seconds.")
   }
 
   
