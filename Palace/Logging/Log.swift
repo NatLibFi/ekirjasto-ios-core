@@ -55,6 +55,22 @@ final class Log: NSObject {
   class func debug(_ tag: String, _ message: String) {
     log(.debug, tag, message)
   }
+
+  // Objective-C-compatible entry points used by the TPPLOG macros.
+  @objc(debugMessage:)
+  class func debugMessage(_ message: String) {
+    debug("Objective-C", message)
+  }
+
+  @objc(warnMessage:)
+  class func warnMessage(_ message: String) {
+    warn("Objective-C", message)
+  }
+
+  @objc(errorMessage:)
+  class func errorMessage(_ message: String) {
+    error("Objective-C", message)
+  }
   
   class func info(_ tag: String, _ message: String) {
     log(.info, tag, message)
