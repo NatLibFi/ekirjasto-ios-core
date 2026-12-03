@@ -24,6 +24,14 @@ final class Log: NSObject {
     }
   }
   
+  // Log levels should reflect the significance of the event:
+  // - DEBUG: Detailed development diagnostics. Visible only in development builds.
+  // - INFO: Normal application flow and notable state changes.
+  // - WARNING: Recoverable or unexpected situations that do not stop the operation.
+  // - ERROR: An operation failed or an error requires investigation.
+  // - FAULT: Severe system-level failures that may affect the application broadly.
+  // In non-debug device builds, INFO, WARNING, ERROR, and FAULT are also kept as
+  // Crashlytics breadcrumbs, while DEBUG remains development-only.
   private class func log(_ level: OSLogType, _ tag: String, _ message: String) {
     let tag = trimTag(tag)
 

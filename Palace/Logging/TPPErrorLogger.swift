@@ -445,6 +445,8 @@ fileprivate let nullString = "null"
     #if FEATURE_CRASH_REPORTING
     Crashlytics.crashlytics().record(error: error)
     #else
+    // Release-production does not enable FEATURE_CRASH_REPORTING, so keep this
+    // sanitized error as a Crashlytics breadcrumb instead of a non-fatal report.
     Log.error("LOG_ERROR", "\(error)")
     #endif
   }
