@@ -126,14 +126,12 @@
 
   switch (self.selectionState) {
     case BookSelectionButtonsStateCanSelect:
-      TPPLOG(@"Book selection state is Unregistered or Unselected");
       self.selectButton.hidden = NO;
       [self.selectButton setTitle:NSLocalizedString(@"Select", nil) forState:UIControlStateNormal];
       [self.selectButton layoutIfNeeded];
       [visibleButtons addObject:self.selectButton];
       break;
     case BookSelectionButtonsStateCanUnselect:
-      TPPLOG(@"Book selection state is Selected");
       self.unselectButton.hidden = NO;
       [self.unselectButton setTitle:NSLocalizedString(@"Unselect", nil) forState:UIControlStateNormal];
       [self.unselectButton layoutIfNeeded];

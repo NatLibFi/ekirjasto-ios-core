@@ -77,7 +77,7 @@ class UserNotificationService:
 
   // Initializing UserNotificationService instance
   override init() {
-    printToConsole(.debug, "Initializing UserNotificationService instance")
+    //printToConsole(.debug, "Initializing UserNotificationService instance")
 
     super.init()
     addUserStateObservers()
@@ -91,7 +91,7 @@ class UserNotificationService:
   // - Parameter completion: Bool, if the user granted permission for notifications
   @objc
   func setupFCMNotifications() {
-    printToConsole(.debug, "Setting up push notifications")
+    //printToConsole(.debug, "Setting up push notifications")
 
     // Set the delegate of the user notification center to this instance
     setupNotificationCenterDelegate()
@@ -108,14 +108,14 @@ class UserNotificationService:
   // - incoming notifications
   // - user's responds to the notifications
   private func setupNotificationCenterDelegate() {
-    printToConsole(.debug, "Setting the UserNotificationCenter delegate")
+    //printToConsole(.debug, "Setting the UserNotificationCenter delegate")
     userNotificationCenter.delegate = self
   }
 
   // Ask for user's permission to show notifications
   // and if given, register for remote notifications
   private func setupUserPermissions() {
-    printToConsole(.debug, "UserNotificationCenter requests user's permission to receive notifications")
+    //printToConsole(.debug, "UserNotificationCenter requests user's permission to receive notifications")
 
     let authorizationOptions: UNAuthorizationOptions = [
       .alert,  // display notification alert windows
@@ -155,7 +155,7 @@ class UserNotificationService:
 
   // Set the Firebase Cloud Messaging delegate
   private func setupMessagingDelegate() {
-    printToConsole(.debug, "Setting the messaging delegate for Firebase Cloud Messaging")
+    //printToConsole(.debug, "Setting the messaging delegate for Firebase Cloud Messaging")
 
     Messaging.messaging().delegate = self
   }
@@ -207,7 +207,7 @@ class UserNotificationService:
     didReceiveRegistrationToken fcmToken: String?
   ) {
     
-    printToConsole(.debug, "Received a device registration token from FCM: \(fcmToken ?? "No FCM token")")
+    //printToConsole(.debug, "Received a device registration token from FCM: \(fcmToken ?? "No FCM token")")
     
     // We need to update the token data stored in our backend FCM token storage,
     // so we can send notifications from our backend to this device using the new token
@@ -221,7 +221,7 @@ class UserNotificationService:
   // Set up notification categories with the user notification center.
   // so that app can display notifications with specific actions
   private func registerNotificationCategories() {
-    printToConsole(.debug, "Registering notification categories")
+    //printToConsole(.debug, "Registering notification categories")
 
     // create new category for hold and loan notifications specifically
     let holdNotificationCategory = createNotificationCategoryForHoldNotifications()
@@ -243,7 +243,7 @@ class UserNotificationService:
   // Every category has one or more actions associated with them.
   // User can select these actions straight from the notification with a long press.
   private func createNotificationCategoryForLoanNotifications() -> UNNotificationCategory {
-    printToConsole(.debug, "Creating notification category for loan notifications")
+    //printToConsole(.debug, "Creating notification category for loan notifications")
 
     // this title is the button name for the action that will be shown with the notification
     let returnBookActionTitle = Strings.BookCell.return
@@ -277,7 +277,7 @@ class UserNotificationService:
   // Every category has one or more actions associated with them.
   // User can select these actions straight from the notification with a long press.
   private func createNotificationCategoryForHoldNotifications() -> UNNotificationCategory {
-    printToConsole(.debug, "Creating notification category for hold notifications")
+    //printToConsole(.debug, "Creating notification category for hold notifications")
 
     // this title is the button name for the action that will be shown with the notification
     let borrowBookActionTitle = Strings.UserNotifications.checkoutTitle
@@ -354,7 +354,7 @@ class UserNotificationService:
     // extract the userInfo dictionary from the notification
     // dictionary contains all custom data that was sent with the notification
     let userInfo = response.notification.request.content.userInfo
-    printToConsole(.debug, "Notification's userInfo: \(userInfo)")
+    //printToConsole(.debug, "Notification's userInfo: \(userInfo)")
 
     // because user has now "received notification"
     // it also means that the user interacted with the notification somehow
@@ -389,7 +389,7 @@ class UserNotificationService:
       default:
         // user performed some other unknown action with the notification,
         // so do nothing, just close the notification
-        printToConsole(.debug, "User did something else with the nofication")
+        //printToConsole(.debug, "User did something else with the nofication")
 
         // We must always call the completion handler at the end
         // to let the device's system know
@@ -410,12 +410,12 @@ class UserNotificationService:
     completionHandler: @escaping () -> Void
   ) {
 
-    printToConsole(.debug, "User opened the app from the nofification")
+    //printToConsole(.debug, "User opened the app from the nofification")
 
     // extract the identifier from the notification's user info
     // this identifier is actually book's ISBN or other book's id in backend
     guard let identifier = userInfo["identifier"] as? String else {
-      printToConsole(.debug, "No identifier found in notication's user info data.")
+      //printToConsole(.debug, "No identifier found in notication's user info data.")
       completionHandler()
       return
     }
@@ -425,7 +425,7 @@ class UserNotificationService:
     // get the book with the identifier from the user's book registry
     // book should be in the register if it is in borrowed, reserved or added as favourite
     guard let book = TPPBookRegistry.shared.book(forIdentifier: bookIdentifier) else {
-      printToConsole(.debug, "Book was not found from book registry with identifier: \(bookIdentifier)")
+      //printToConsole(.debug, "Book was not found from book registry with identifier: \(bookIdentifier)")
       completionHandler()
       return
     }
@@ -446,12 +446,12 @@ class UserNotificationService:
     completionHandler: @escaping () -> Void
   ) {
 
-    printToConsole(.debug, "User selected the return action straight from notification")
+    //printToConsole(.debug, "User selected the return action straight from notification")
 
     // extract the identifier from the notification's user info
     // this identifier is actually book's ISBN or other book's id in backend
     guard let identifier = userInfo["identifier"] as? String else {
-      printToConsole(.debug, "No identifier found in notication's user info data.")
+      //printToConsole(.debug, "No identifier found in notication's user info data.")
       completionHandler()
       return
     }
@@ -461,7 +461,7 @@ class UserNotificationService:
     // get the book with the identifier from the user's book registry
     // book should be in the register if it is in borrowed, reserved or added as favourite
     guard let book = TPPBookRegistry.shared.book(forIdentifier: bookIdentifier) else {
-      printToConsole(.debug, "Book was not found from book registry with identifier: \(bookIdentifier)")
+      //printToConsole(.debug, "Book was not found from book registry with identifier: \(bookIdentifier)")
       completionHandler()
       return
     }
@@ -484,12 +484,12 @@ class UserNotificationService:
     completionHandler: @escaping () -> Void
   ) {
 
-    printToConsole(.debug, "User selected the borrow action straight from notification")
+    //printToConsole(.debug, "User selected the borrow action straight from notification")
 
     // extract the identifier from the notification's user info
     // this identifier is actually book's ISBN or other book's id in backend
     guard let identifier = userInfo["identifier"] as? String else {
-      printToConsole(.debug, "No identifier found in notication's user info data.")
+      //printToConsole(.debug, "No identifier found in notication's user info data.")
       completionHandler()
       return
     }
@@ -499,7 +499,7 @@ class UserNotificationService:
     // get the book with the identifier from the user's book registry
     // book should be in the register if it is in borrowed, reserved or added as favourite
     guard let book = TPPBookRegistry.shared.book(forIdentifier: bookIdentifier) else {
-      printToConsole(.debug, "Book was not found from book registry with identifier: \(bookIdentifier)")
+      //printToConsole(.debug, "Book was not found from book registry with identifier: \(bookIdentifier)")
       completionHandler()
       return
     }
@@ -571,13 +571,13 @@ class UserNotificationService:
     
     if isSigningIn {
       // The user is still logging in so no action is needed at this time.
-      printToConsole(.debug, "User is still logging in, no action needed.")
+      //printToConsole(.debug, "User is still logging in, no action needed.")
       return
     }
     
     // isSigningIn is false, so the user has completed
     // the signing-in process and we can proceed to refresh the token.
-    printToConsole(.debug, "User signing in process has finished, refreshing token.")
+    //printToConsole(.debug, "User signing in process has finished, refreshing token.")
     fetchAndAddTokenOnLogin()
   }
   
@@ -594,7 +594,7 @@ class UserNotificationService:
       
       // First check that the token was successfully retrieved
       guard let token = fetchedToken else {
-        printToConsole(.debug, "Failed to retrieve FCM token")
+        //printToConsole(.debug, "Failed to retrieve FCM token")
         return
       }
       
@@ -615,7 +615,7 @@ class UserNotificationService:
       
       // First check that the token was successfully retrieved
       guard let token = fetchedToken else {
-        printToConsole(.debug, "Failed to retrieve FCM token")
+        //printToConsole(.debug, "Failed to retrieve FCM token")
         completion(false)
         return
       }
@@ -635,24 +635,24 @@ class UserNotificationService:
   private func fetchFCMTokenFromFCMService(
     completion: @escaping (String?) -> Void
   ) {
-    printToConsole(.debug, "Fetching FCM Token from the FCM service...")
+    //printToConsole(.debug, "Fetching FCM Token from the FCM service...")
     
     // Get FCM token for the device straight from the FCM service
     Messaging.messaging().token { fetchedToken, error in
       
       if let error = error {
         // there was an error fetching the token
-        printToConsole(.debug, "Error in fetching FCM token from the FCM service: \(error)")
+        //printToConsole(.debug, "Error in fetching FCM token from the FCM service: \(error)")
         
         completion(nil)
       } else if let token = fetchedToken {
         // Successfully fetched the token, return it via the completion handler.
-        printToConsole(.debug, "Success in fetching FCM token from the FCM service: \(token)")
+        //printToConsole(.debug, "Success in fetching FCM token from the FCM service: \(token)")
         
         completion(token)
       } else {
         // Token is nil for some reason
-        printToConsole(.debug, "FCM token is nil, it may not be available yet.")
+        //printToConsole(.debug, "FCM token is nil, it may not be available yet.")
         
         completion(nil)
       }
@@ -680,7 +680,7 @@ class UserNotificationService:
       // Note: user account details such as userProfileUrl
       // are only available after the user has logged in
       // so this should always fail before logging in
-      printToConsole(.debug, "Could not get acoount's userProfileURL")
+      //printToConsole(.debug, "Could not get acoount's userProfileURL")
       return nil
     }
     
@@ -689,7 +689,7 @@ class UserNotificationService:
     
     // Check that the constructed URL is valid
     guard let FCMTokenStorageBaseURL = components.url else {
-      printToConsole(.debug, "Could not create valid backend FCM token storage URL")
+      //printToConsole(.debug, "Could not create valid backend FCM token storage URL")
       return nil
     }
     
@@ -701,7 +701,7 @@ class UserNotificationService:
     
     // Get the base URL for the notification endpoint
     guard let baseURL = createFCMTokenStorageBaseURL() else {
-      printToConsole(.debug, "Could not get the backend FCM token storage baseurl.")
+      //printToConsole(.debug, "Could not get the backend FCM token storage baseurl.")
       return nil
     }
     
@@ -718,7 +718,7 @@ class UserNotificationService:
     
     // Check that the url is ok
     guard let requestURL = components?.url else {
-      printToConsole(.debug, "Could not create checkTokenRequestURL from components.")
+      //printToConsole(.debug, "Could not create checkTokenRequestURL from components.")
       return nil
     }
     
@@ -726,7 +726,7 @@ class UserNotificationService:
     var checkTokenRequest = URLRequest(url: requestURL)
     checkTokenRequest.httpMethod = "GET"
     
-    printToConsole(.debug, "Request for checking token created: \(checkTokenRequest)")
+    //printToConsole(.debug, "Request for checking token created: \(checkTokenRequest)")
     
     return checkTokenRequest
   }
@@ -736,25 +736,24 @@ class UserNotificationService:
     
     // Create the base URL for the backend FCM token storage
     guard let FCMTokenStorageBaseURL = createFCMTokenStorageBaseURL() else {
-      printToConsole(.debug, "Could not create backend FCM token storage URL")
+      //printToConsole(.debug, "Could not create backend FCM token storage URL")
       return nil
     }
     
-    printToConsole(
-      .debug,
-      "Request URL created for FCM token saving: \(FCMTokenStorageBaseURL)")
+    //printToConsole(
+      //.debug,
+      //"Request URL created for FCM token saving: \(FCMTokenStorageBaseURL)")
     
     // Create the request body from the token data
     guard let requestBody = TokenData(token: token).data
     else {
-      printToConsole(.error, "Failed to create request body for token")
+      //printToConsole(.error, "Failed to create request body for token")
       return nil
     }
     
-    printToConsole(
-      .debug,
-      "Request body created for FCM token saving: \(String(describing: String(data: requestBody, encoding: .utf8)))"
-    )
+    //printToConsole(
+      //.debug,
+      //"Request body created for FCM token saving: \(String(describing: String(data: requestBody, encoding: .utf8)))")
     
     // Create the URLRequest object
     var saveTokenRequest = URLRequest(url: FCMTokenStorageBaseURL)
@@ -770,23 +769,22 @@ class UserNotificationService:
     
     // Create the base URL for the backend FCM token storage
     guard let FCMTokenStorageBaseURL = createFCMTokenStorageBaseURL() else {
-      printToConsole(.debug, "Could not create backend FCM token storage URL")
+      //printToConsole(.debug, "Could not create backend FCM token storage URL")
       return nil
     }
     
-    printToConsole(.debug, "Request URL created for FCM token deletion: \(FCMTokenStorageBaseURL)")
+    //printToConsole(.debug, "Request URL created for FCM token deletion: \(FCMTokenStorageBaseURL)")
     
     // Create the request body from the token data
     guard let requestBody = TokenData(token: token).data
     else {
-      printToConsole(.error, "Failed to create request body for token")
+      //printToConsole(.error, "Failed to create request body for token")
       return nil
     }
     
-    printToConsole(
-      .debug,
-      "Request body created for FCM token deletion: \(String(describing: String(data: requestBody, encoding: .utf8)))"
-    )
+    //printToConsole(
+      //.debug,
+      //"Request body created for FCM token deletion: \(String(describing: String(data: requestBody, encoding: .utf8)))")
     
     // Create the URLRequest object
     var deleteTokenRequest = URLRequest(url: FCMTokenStorageBaseURL)
@@ -811,7 +809,7 @@ class UserNotificationService:
     guard let token = fcmToken, !token.isEmpty
     else {
       // The FCM token is  nil or empty
-      printToConsole(.debug, "Invalid FCM token, cannot update FCM token storage")
+      //printToConsole(.debug, "Invalid FCM token, cannot update FCM token storage")
       return
     }
     
@@ -825,11 +823,10 @@ class UserNotificationService:
         //  Handle the check result
         if tokenExists {
           // FCM token is already stored, no action needed
-          printToConsole(.debug, "Token is already stored -> do nothing")
+          //printToConsole(.debug, "Token is already stored -> do nothing")
         } else {
           // FCM token was not found, so it is a new token, let's save it
-          printToConsole(
-            .debug, "Token was not found so it is a new token -> save it")
+          //printToConsole(.debug, "Token was not found so it is a new token -> save it")
           self.saveToken(token)
           
           // Update the account status if needed (Palace example code)
@@ -838,7 +835,7 @@ class UserNotificationService:
         
       } else {
         // Token existence check failed for some reason
-        printToConsole(.debug, "Token check failed -> do nothing")
+        //printToConsole(.debug, "Token check failed -> do nothing")
         
         // Update the account status if needed (Palace example code)
         // AccountsManager.shared.currentAccount?.hasUpdatedToken = false
@@ -858,7 +855,7 @@ class UserNotificationService:
     printToConsole(.debug, "Starting token existence check")
     
     guard let request = createCheckTokenRequest(token) else {
-      printToConsole(.debug, "Failed to create request for checking token")
+      //printToConsole(.debug, "Failed to create request for checking token")
       completion(nil, nil)
       return
     }
@@ -868,7 +865,7 @@ class UserNotificationService:
       
       // Make sure the response has HTTP status code
       guard let statusCode = (response as? HTTPURLResponse)?.statusCode else {
-        printToConsole(.debug,"Check token response is not an HTTP response, no status code.")
+        //printToConsole(.debug,"Check token response is not an HTTP response, no status code.")
         // Return nil for check result and nil for result error
         completion(nil, nil)
         return
@@ -897,7 +894,7 @@ class UserNotificationService:
     completion: @escaping (Bool?, Error?) -> Void
   ) {
     
-    printToConsole(.debug, "Token check completed with response status: \(String(describing: statusCode))")
+    //printToConsole(.debug, "Token check completed with response status: \(String(describing: statusCode))")
     
     // Handle the response status code
     switch statusCode {
@@ -931,7 +928,7 @@ class UserNotificationService:
     guard
       let saveTokenRequest = createSaveTokenRequest(token)
     else {
-      printToConsole(.error, "Failed to create request for saving token")
+      //printToConsole(.error, "Failed to create request for saving token")
       return
     }
     
@@ -968,7 +965,7 @@ class UserNotificationService:
     // use 0 as default if status code is not available
     let responseStatusCode = (response as? HTTPURLResponse)?.statusCode ?? 0
     
-    printToConsole(.debug, "Response status code after sending save token request: \(responseStatusCode)")
+    //printToConsole(.debug, "Response status code after sending save token request: \(responseStatusCode)")
     
     switch responseStatusCode {
       case 201:
@@ -1043,7 +1040,7 @@ class UserNotificationService:
     
     // Create the URL request for deleting the token
     guard let deleteTokenRequest = createDeleteTokenRequest(token) else {
-      printToConsole(.error, "Failed to create request for deleting token")
+      //printToConsole(.error, "Failed to create request for deleting token")
       // Return false, because could not create request
       completion(false)
       return
@@ -1090,7 +1087,7 @@ class UserNotificationService:
     // use 0 as default if status code is not available
     let responseStatusCode = (response as? HTTPURLResponse)?.statusCode ?? 0
     
-    printToConsole(.debug, "Response status code after sending delete token request: \(responseStatusCode)")
+    //printToConsole(.debug, "Response status code after sending delete token request: \(responseStatusCode)")
     
     switch responseStatusCode {
       case 204:
@@ -1229,7 +1226,7 @@ class UserNotificationService:
   // Updates the app's badges
   // to show the number of books ready to borrow
   func updateAppBadges() {
-    printToConsole(.debug, "Starting to update app badges")
+    //printToConsole(.debug, "Starting to update app badges")
 
     // counter for the number of books that are ready to borrow
     var numberOfBooksReadyToBorrow: Int = 0
@@ -1376,10 +1373,9 @@ class UserNotificationService:
   // to the user notification center
   private func scheduleDeliveryForLocalNotification(_ notificationRequest: UNNotificationRequest) {
 
-    printToConsole(
-      .debug,
-      "Scheduling a local notification with identifier: \(notificationRequest.identifier)"
-    )
+    //printToConsole(
+      //.debug,
+      //"Scheduling a local notification with identifier: \(notificationRequest.identifier)")
 
     // notificationRequest has all the information needed
     // for the notification,
@@ -1445,7 +1441,7 @@ class UserNotificationService:
   // especially the book registry
   private func refreshAppData() {
 
-    printToConsole(.debug, "Starting to refresh app data...")
+    //printToConsole(.debug, "Starting to refresh app data...")
 
     // Sync the book registry with the latest data from the server.
     // This makes sure that the app displays up-to-date book data
@@ -1458,7 +1454,7 @@ class UserNotificationService:
 
   private func refreshAppDataWithCompletion(completion: @escaping () -> Void) {
 
-    printToConsole(.debug, "Starting to refresh app data with completion...")
+    //printToConsole(.debug, "Starting to refresh app data with completion...")
 
     // Sync the book registry with the latest data from the server.
     // This makes sure that the app displays up-to-date book data
@@ -1499,7 +1495,7 @@ class UserNotificationService:
       // the app’s remaining background time reaches 0
       // used for ending task and cleanup
       if backgroundTask != .invalid {
-        printToConsole(.debug, "Ending background task that is expiring: \(backgroundTask.rawValue)")
+        //printToConsole(.debug, "Ending background task that is expiring: \(backgroundTask.rawValue)")
 
         completion()
         // end the task that was started
@@ -1510,11 +1506,11 @@ class UserNotificationService:
 
     }
 
-    printToConsole(.debug, "Beginning background task: \(backgroundTask.rawValue)")
+    //printToConsole(.debug, "Beginning background task: \(backgroundTask.rawValue)")
 
     // Check if the background task was successfully started
     guard backgroundTask != .invalid else {
-      printToConsole(.debug, "Unable to run background task: \(backgroundTask.rawValue)")
+      //printToConsole(.debug, "Unable to run background task: \(backgroundTask.rawValue)")
 
       // Make sure completion is called even if the task is not run
       completion()
@@ -1532,7 +1528,7 @@ class UserNotificationService:
 
       // End the background task now if it is still valid
        if backgroundTask != .invalid {
-         printToConsole(.debug, "Ending background task that is finished: \(backgroundTask.rawValue)")
+         //printToConsole(.debug, "Ending background task that is finished: \(backgroundTask.rawValue)")
          UIApplication.shared.endBackgroundTask(backgroundTask)
          backgroundTask = .invalid
        }
@@ -1567,7 +1563,7 @@ class UserNotificationService:
       // the app’s remaining background time reaches 0
       // used for ending task and cleanup
       if backgroundTask != .invalid {
-        printToConsole(.debug, "Ending background task that is expiring: \(backgroundTask.rawValue)")
+        //printToConsole(.debug, "Ending background task that is expiring: \(backgroundTask.rawValue)")
 
         completion()
         // end the task that was started
@@ -1578,11 +1574,11 @@ class UserNotificationService:
 
     }
 
-    printToConsole(.debug, "Beginning background task: \(backgroundTask.rawValue)")
+    //printToConsole(.debug, "Beginning background task: \(backgroundTask.rawValue)")
 
     // Check if the background task was successfully started
     guard backgroundTask != .invalid else {
-      printToConsole(.debug, "Unable to run background task: \(backgroundTask.rawValue)")
+      //printToConsole(.debug, "Unable to run background task: \(backgroundTask.rawValue)")
 
       // Make sure completion is called even if the task is not run
       completion()
@@ -1601,7 +1597,7 @@ class UserNotificationService:
 
       // End the background task now if it is still valid
        if backgroundTask != .invalid {
-         printToConsole(.debug, "Ending background task that is finished: \(backgroundTask.rawValue)")
+         //printToConsole(.debug, "Ending background task that is finished: \(backgroundTask.rawValue)")
          UIApplication.shared.endBackgroundTask(backgroundTask)
          backgroundTask = .invalid
        }
@@ -1615,7 +1611,7 @@ class UserNotificationService:
   // Note: navigation stack retains the previous view controller.
   private func presentBookDetailViewController(_ book: TPPBook) {
 
-    printToConsole(.debug, "Starting to present BookDetailViewController")
+    //printToConsole(.debug, "Starting to present BookDetailViewController")
 
     // Check that a shared instance of the tab bar controller is available
     // and that we can create a new instance of the book detail view controller
@@ -1623,7 +1619,7 @@ class UserNotificationService:
           let bookDetailView = TPPBookDetailViewController(book: book)
     else {
 
-      printToConsole(.debug, "Error presenting BookDetailViewController")
+      //printToConsole(.debug, "Error presenting BookDetailViewController")
 
       // return because we can not show book detail view for user
       return

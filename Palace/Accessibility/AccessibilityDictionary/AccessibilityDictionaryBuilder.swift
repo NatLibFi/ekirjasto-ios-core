@@ -21,20 +21,10 @@ class AccessibilityDictionaryBuilder: NSObject {
   @objc
   func buildAccessibilityDictionary(from entryXML: TPPXML) -> AccessibilityDictionary {
 
-    printToConsole(
-      .debug,
-      "Starting to build accessibility dictionary from entryXML"
-    )
-
     // extract the accessibility fields from the entryXML
     // accessibility fields means the <accessibility> ... </accessibility> XML element
     guard let accessibilityXML = entryXML.firstChild(withName: "accessibility")
     else {
-
-      printToConsole(
-        .debug,
-        "No <accessibility> field in entryXML"
-      )
 
       // just return an empty dictionary immediately
       // if the <accessibility> tag was not found

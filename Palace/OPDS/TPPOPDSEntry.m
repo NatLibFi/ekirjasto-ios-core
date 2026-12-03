@@ -91,9 +91,6 @@
       // set the accessibility dictionary as the class property 'accessibility'
       // note: accsssibility property could also be an empty dictionary
       // if no accessibility fields were found
-      TPPLOG_F(@"Setting accessibility property to entry: %@",
-               accessibilityDictionary);
-
       self.accessibility = accessibilityDictionary;
     }
 
@@ -213,10 +210,8 @@
     
     if(selectedString) {
       self.selected = [NSDate dateWithRFC3339String:selectedString];
-      TPPLOG_F(@"Entry contains optional 'selected' element: %@", self.selected);
     } else {
       self.selected = nil;
-      TPPLOG(@"Entry does not contain optional 'selected' element.");
     }
   }
   
