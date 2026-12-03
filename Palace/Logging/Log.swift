@@ -99,19 +99,8 @@ final class Log: NSObject {
       return tag
     }
 
-    var components = tag.components(separatedBy: "/")
-
-    // remove any local path components before the source root in repo
-    let sourcesRootIndex = (components.index(of: "Simplified") ?? 0) + 1
-
-    if sourcesRootIndex < components.count {
-      components.removeFirst(sourcesRootIndex)
-    }
-
-    guard !components.isEmpty else {
-      return tag
-    }
-
-    return components.joined(separator: "/")
+    // Keep only the source file name. This works regardless of the repository's
+    // local folder name or the path used by the build machine.
+    return tag.split(separator: "/").last.map(String.init) ?? tag
   }
 }

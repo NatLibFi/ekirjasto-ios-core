@@ -72,7 +72,7 @@ func performLogOut() {
         barcode: barcode,
         metadata: [
           "Request": request.loggableString,
-          "Response": response ?? "N/A",
+          "responseType": response.map { String(describing: type(of: $0)) } ?? "N/A",
           "HTTP status code": statusCode
       ])
       self.uiDelegate?.businessLogic(self,

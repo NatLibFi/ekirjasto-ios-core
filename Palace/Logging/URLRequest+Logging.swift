@@ -18,6 +18,8 @@ private let sensitiveURLQueryParameterNames = [
   "barcode",
   "client_secret",
   "code",
+  "device_token",
+  "fcm_token",
   "credential",
   "id_token",
   "password",

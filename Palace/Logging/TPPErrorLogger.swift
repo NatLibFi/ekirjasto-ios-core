@@ -474,7 +474,8 @@ fileprivate let nullString = "null"
       metadata["response"] = responseMetadata(response)
     }
     if let originalError = originalError {
-      Log.error(#file, "Error: \(originalError)")
+      let nsError = originalError as NSError
+      Log.error(#file, "Error domain: \(nsError.domain), code: \(nsError.code), description: \(nsError.localizedDescription)")
       metadata[NSUnderlyingErrorKey] = originalError
     }
 
@@ -664,6 +665,8 @@ fileprivate let nullString = "null"
       "password",
       "pin",
       "problem",
+      "requestbody",
+      "responsebody",
       "profile",
       "token",
       "userID",

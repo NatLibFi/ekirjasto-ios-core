@@ -791,7 +791,6 @@ import Foundation
     ) {
       let summaryWrongHeaders = "Overdrive audiobook fulfillment: wrong headers"
       let nA = "N/A"
-      let responseHeadersKey = "responseHeaders"
       let acquisitionURLKey = "acquisitionURL"
       let bookKey = "book"
       let bookRegistryStateKey = "bookRegistryState"
@@ -802,8 +801,8 @@ import Foundation
         TPPErrorLogger.logError(
           error, summary: summary,
           metadata: [
-            responseHeadersKey: responseHeaders ?? nA,
-            acquisitionURLKey: url?.absoluteString ?? nA,
+            "responseHeaderNames": responseHeaders?.keys.map { String(describing: $0) } ?? [],
+            acquisitionURLKey: url?.loggableString ?? nA,
             bookKey: book.loggableDictionary,
             bookRegistryStateKey: TPPBookStateHelper.stringValue(from: state),
           ])
@@ -829,8 +828,8 @@ import Foundation
           withCode: .overdriveFulfillResponseParseFail,
           summary: summaryWrongHeaders,
           metadata: [
-            responseHeadersKey: responseHeaders ?? nA,
-            acquisitionURLKey: url?.absoluteString ?? nA,
+            "responseHeaderNames": responseHeaders?.keys.map { String(describing: $0) } ?? [],
+            acquisitionURLKey: url?.loggableString ?? nA,
             bookKey: book.loggableDictionary,
             bookRegistryStateKey: TPPBookStateHelper.stringValue(from: state),
           ])
@@ -1674,8 +1673,8 @@ extension MyBooksDownloadCenter {
       _ = try FileManager.default.replaceItemAt(licenseUrl, withItemAt: fileUrl)
     } catch {
       TPPErrorLogger.logError(error, summary: "Error renaming LCP license file", metadata: [
-        "fileUrl": fileUrl.absoluteString,
-        "licenseUrl": licenseUrl.absoluteString,
+        "fileURLAvailable": true,
+        "licenseURLAvailable": true,
         "book": book.loggableDictionary
       ])
       failDownloadWithAlert(for: book, withMessage: error.localizedDescription)
@@ -1694,8 +1693,8 @@ extension MyBooksDownloadCenter {
         let summary = "\(String(describing: book.distributor)) LCP license fulfillment error"
         TPPErrorLogger.logError(error, summary: summary, metadata: [
           "book": book.loggableDictionary,
-          "licenseURL": licenseUrl.absoluteString,
-          "localURL": localUrl?.absoluteString ?? "N/A"
+          "licenseURLAvailable": true,
+          "localURLAvailable": localUrl != nil
         ])
         let errorMessage = "Fulfilment Error: \(error.localizedDescription)"
         self.failDownloadWithAlert(for: book, withMessage: errorMessage)
@@ -1893,8 +1892,8 @@ extension MyBooksDownloadCenter {
       logBookDownloadFailure(book, reason: "Couldn't move book to final disk location", downloadTask: downloadTask, metadata: [
         "moveError": moveError,
         "removeError": removeError?.localizedDescription ?? "N/A",
-        "sourceLocation": sourceLocation.absoluteString,
-        "finalFileURL": finalFileURL.absoluteString
+        "sourceLocationAvailable": true,
+        "finalFileURLAvailable": true
       ])
     }
     
@@ -1914,8 +1913,8 @@ extension MyBooksDownloadCenter {
                              downloadTask: downloadTask,
                              metadata: [
                               "replaceError": error,
-                              "destinationFileURL": destURL as Any,
-                              "sourceFileURL": sourceLocation as Any
+                              "destinationFileURLAvailable": true,
+                              "sourceFileURLAvailable": true
                              ])
     }
     
@@ -2058,7 +2057,7 @@ extension MyBooksDownloadCenter: NYPLADEPTDelegate {
       guard let destURL = fileUrl(for: book.identifier), let adeptToURL = adeptToURL else {
         TPPErrorLogger.logError(withCode: .adobeDRMFulfillmentFail, summary: "Adobe DRM error: destination file URL unavailable", metadata: [
           "adeptError": adeptError ?? "N/A",
-          "fileURLToRemove": adeptToURL ?? "N/A",
+          "fileURLToRemoveAvailable": adeptToURL != nil,
           "book": book.loggableDictionary,
           "AdobeFulfilmmentID": fulfillmentID ?? "N/A",
           "AdobeRights": rights,
@@ -2075,8 +2074,8 @@ extension MyBooksDownloadCenter: NYPLADEPTDelegate {
         TPPErrorLogger.logError(withCode: .adobeDRMFulfillmentFail, summary: "Adobe DRM error: failure copying file", metadata: [
           "adeptError": adeptError ?? "N/A",
           "copyError": error,
-          "fromURL": adeptToURL,
-          "destURL": destURL,
+          "fromURLAvailable": true,
+          "destURLAvailable": true,
           "book": book.loggableDictionary,
           "AdobeFulfilmmentID": fulfillmentID ?? "N/A",
           "AdobeRights": rights,
@@ -2086,7 +2085,7 @@ extension MyBooksDownloadCenter: NYPLADEPTDelegate {
     } else {
       TPPErrorLogger.logError(withCode: .adobeDRMFulfillmentFail, summary: "Adobe DRM error: did not finish download", metadata: [
         "adeptError": adeptError ?? "N/A",
-        "adeptToURL": adeptToURL ?? "N/A",
+        "adeptToURLAvailable": adeptToURL != nil,
         "book": book.loggableDictionary,
         "AdobeFulfilmmentID": fulfillmentID ?? "N/A",
         "AdobeRights": rights,

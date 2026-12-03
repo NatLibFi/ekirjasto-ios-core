@@ -94,7 +94,7 @@ class TPPKeychainCodableVariable<VariableType: Codable>: TPPKeychainVariable<Var
       cachedValue = newValue
       alreadyInited = true
       DispatchQueue.global(qos: .userInitiated).async { [key] in
-        Log.debug(#file, "Writing `\(String(describing: newValue))` on keychain for \(key)")
+        Log.debug(#file, "Writing a value of type \(String(describing: type(of: newValue))) to keychain key \(key)")
         if let newValue = newValue, let data = try? JSONEncoder().encode(newValue) {
           TPPKeychain.shared()?.setObject(data, forKey: key)
         } else {
