@@ -257,7 +257,7 @@ fileprivate let nullString = "null"
     }
     let errorCode: Int
     if let problemDocument = problemDocument {
-      metadata["problemDocument"] = problemDocument.dictionaryValue
+      metadata.merge(safeProblemDocumentMetadata(problemDocument)) { _, newValue in newValue }
       errorCode = TPPErrorCode.loginErrorWithProblemDoc.rawValue
     } else {
       errorCode = TPPErrorCode.remoteLoginError.rawValue
@@ -614,6 +614,26 @@ fileprivate let nullString = "null"
     if let loansURL = currentLibrary?.loansUrl {
       metadata["loansURL"] = loansURL.loggableString
     }
+  }
+
+  /// Returns the allowlisted fields from a server problem document that are
+  /// useful for diagnosing an error. The instance URI and any extension fields
+  /// are intentionally excluded because they may contain request-specific data.
+  class func safeProblemDocumentMetadata(_ problemDocument: TPPProblemDocument) -> [String: Any] {
+    var metadata: [String: Any] = [:]
+    if let type = problemDocument.type {
+      metadata["serverErrorType"] = type
+    }
+    if let status = problemDocument.status {
+      metadata["serverErrorStatus"] = status
+    }
+    if let title = problemDocument.title {
+      metadata["serverErrorTitle"] = title
+    }
+    if let detail = problemDocument.detail {
+      metadata["serverErrorDetail"] = detail
+    }
+    return metadata
   }
 
   /// Extracts the small, non-content portion of a response that is useful for
