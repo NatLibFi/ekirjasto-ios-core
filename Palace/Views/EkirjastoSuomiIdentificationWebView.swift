@@ -69,15 +69,7 @@ struct SuomiIdentificationWebView: UIViewRepresentable {
       
       if let url = webView.url {
         if url.absoluteString.contains("saml2acs") || url.absoluteString.contains("finish") {
-          let urlComponents = URLComponents(url: url, resolvingAgainstBaseURL: false)
-          let _token = urlComponents?.queryItems?.first(where: {$0.name == "token"})?.value
-          
-          webView.configuration.websiteDataStore.httpCookieStore.getAllCookies() { (cookies) in
-            
-            for cookie in cookies {
-              print("cookie name:\(cookie.name) value:\(cookie.value)")
-            }
-          }
+          Log.debug(#file, "Identification web view reached the authentication callback")
           //TODO: use regex to exract json object from document.body?
           webView.evaluateJavaScript("document.getElementsByTagName('pre')[0].innerHTML", completionHandler: { (doc: Any?, error: Error?) in
             guard let jsonString = doc as? String else { return }
@@ -85,6 +77,7 @@ struct SuomiIdentificationWebView: UIViewRepresentable {
             let tokenResponse = try? JSONDecoder().decode(TokenResponse.self, from: jsonString.data(using: .utf8)!)
             
             if let tokenResponse = tokenResponse {
+              Log.debug(#file, "Received an authentication token from the identification web view")
               TPPNetworkExecutor.shared.authenticateWithToken(tokenResponse.token)
               
             }

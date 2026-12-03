@@ -551,7 +551,7 @@ class TPPUserAccountAuthentication: ObservableObject {
   @objc(setPatronPermanentId:)
   func setPatronPermanentId(_ identifier: String) {
     _patronPermanentId.write(identifier)
-    print("TPPUserAccount patronPermanentId has been set")
+    Log.debug(#file, "Patron permanent ID has been set.")
   }
     
   // MARK: - Remove

@@ -49,7 +49,7 @@ import Foundation
         NYPLADEPT.sharedInstance().delegate = self
       }
     #else
-      NSLog("Cannot import ADEPT")
+      Log.warn(#file, "Cannot import ADEPT.")
     #endif
 
     let backgroundIdentifier = (Bundle.main.bundleIdentifier ?? "") + ".downloadCenterBackgroundIdentifier"
@@ -132,7 +132,7 @@ import Foundation
         .Unsupported:
         // return because these states mean
         // that the book has already been downloaded
-        NSLog("Ignoring nonsensical download request.")
+        Log.debug(#file, "Ignoring download request because the book is already downloaded or unsupported.")
         return
 
     }
@@ -346,7 +346,7 @@ import Foundation
         // is send as an authentication documentation from backend,
         // not as a problem document.
         // It means that we never end up to this case.
-        NSLog("Invalid credentials problem when borrowing a book, present sign in VC")
+        Log.warn(#file, "Invalid credentials problem when borrowing a book; presenting sign-in view.")
 
         reauthenticator.authenticateIfNeeded(
           userAccount,
@@ -710,7 +710,7 @@ import Foundation
     guard let info = downloadInfo(forBookIdentifier: identifier) else {
       let state = bookRegistry.state(for: identifier)
       if state != .DownloadFailed {
-        NSLog("Ignoring nonsensical cancellation request.")
+      Log.debug(#file, "Ignoring cancellation request because there is no active download to cancel.")
         return
       }
 
@@ -893,7 +893,7 @@ extension MyBooksDownloadCenter {
       if let fulfillmentId = bookRegistry.fulfillmentId(forIdentifier: identifier),
         userAccount.authDefinition?.needsAuth == true
       {
-        NSLog("Return attempt for book. userID: %@", userAccount.userID ?? "")
+        Log.debug(#file, "Returning the book through Adobe DRM.")
 
         NYPLADEPT.sharedInstance().returnLoan(
           fulfillmentId,
@@ -902,7 +902,7 @@ extension MyBooksDownloadCenter {
         ) { success, error in
 
           if !success {
-            NSLog("Failed to return loan via NYPLAdept.")
+            Log.warn(#file, "Failed to return loan via NYPL ADEPT.")
           }
 
         }
@@ -1155,7 +1155,7 @@ extension MyBooksDownloadCenter {
       // It represents the UUID of the library in circulation managed.
 
       // Return if book file url could not be formed
-      NSLog("WARNING: Could not find book to delete local content.")
+      Log.warn(#file, "Could not find the book to delete local content.")
       return
     }
 
@@ -1186,7 +1186,7 @@ extension MyBooksDownloadCenter {
 
     } catch {
 
-      NSLog("Failed to remove local content for download: \(error.localizedDescription)")
+      Log.warn(#file, "Failed to remove local content for download: \(error.localizedDescription)")
 
     }
 
@@ -1344,7 +1344,7 @@ extension MyBooksDownloadCenter: URLSessionDownloadDelegate {
     didResumeAtOffset fileOffset: Int64,
     expectedTotalBytes: Int64
   ) {
-    NSLog("Ignoring unexpected resumption.")
+    Log.debug(#file, "Ignoring unexpected download resumption.")
   }
   
   func urlSession(
@@ -1382,12 +1382,12 @@ extension MyBooksDownloadCenter: URLSessionDownloadDelegate {
 #endif
       default:
         if TPPOPDSAcquisitionPath.supportedTypes().contains(mimeType) {
-          NSLog("Presuming no DRM for unrecognized MIME type \"\(mimeType)\".")
+          Log.debug(#file, "Presuming no DRM for unrecognized MIME type \"\(mimeType)\".")
           if let info = downloadInfo(forBookIdentifier: book.identifier)?.withRightsManagement(.none) {
             bookIdentifierToDownloadInfo[book.identifier] = info
           }
         } else {
-          NSLog("Authentication might be needed after all")
+          Log.debug(#file, "Authentication might be needed for this download.")
           downloadTask.cancel()
           bookRegistry.setState(.DownloadFailed, for: book.identifier)
           broadcastUpdate()
@@ -1455,7 +1455,7 @@ extension MyBooksDownloadCenter: URLSessionDownloadDelegate {
           logBookDownloadFailure(book, reason: "Received PDF for AdobeDRM rights", downloadTask: downloadTask, metadata: nil)
           failureRequiringAlert = true
         } else if let acsmData = try? Data(contentsOf: location) {
-          NSLog("Download finished. Fulfilling with userID: \(userAccount.userID ?? "")")
+          Log.debug(#file, "Download finished; fulfilling the Adobe DRM loan.")
           NYPLADEPT.sharedInstance().fulfill(withACSMData: acsmData, tag: book.identifier, userID: userAccount.userID, deviceID: userAccount.deviceID)
         }
 #endif
@@ -1940,7 +1940,7 @@ extension MyBooksDownloadCenter {
   
   func contentDirectoryURL(_ account: String?) -> URL? {
     guard let directoryURL = TPPBookContentMetadataFilesHelper.directory(for: account ?? "")?.appendingPathComponent("content") else {
-      NSLog("[contentDirectoryURL] nil directory.")
+      Log.warn(#file, "Could not determine the content directory URL.")
       return nil
     }
     
@@ -1949,7 +1949,7 @@ extension MyBooksDownloadCenter {
       do {
         try FileManager.default.createDirectory(at: directoryURL, withIntermediateDirectories: true, attributes: nil)
       } catch {
-        NSLog("Failed to create directory.")
+        Log.warn(#file, "Failed to create the content directory.")
         return nil
       }
     }
@@ -2052,7 +2052,7 @@ extension MyBooksDownloadCenter: NYPLADEPTDelegate {
       do {
         try fileManager.removeItem(at: fileURL)
       } catch {
-        print("Remove item error: \(error)")
+        Log.warn(#file, "Failed to remove the existing downloaded file: \(error.localizedDescription)")
       }
       
       guard let destURL = fileUrl(for: book.identifier), let adeptToURL = adeptToURL else {
@@ -2103,7 +2103,7 @@ extension MyBooksDownloadCenter: NYPLADEPTDelegate {
     do {
       try rightsData.write(to: URL(fileURLWithPath: rightsFilePath))
     } catch {
-      print("Failed to store rights data.")
+      Log.warn(#file, "Failed to store Adobe DRM rights data.")
     }
     
     if isReturnable, let fulfillmentID = fulfillmentID {
