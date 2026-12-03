@@ -35,7 +35,16 @@ final class Log: NSObject {
     }
     #endif
 
+    #if DEBUG
+    // Development builds show all log levels in Xcode's console.
     os_log("%{public}@: %{public}@", type: level, tag, message)
+    #else
+    // Release builds keep debug diagnostics out of the system log.
+    // Non-debug levels remain available for production diagnostics.
+    if level != .debug {
+      os_log("%{public}@: %{public}@", type: level, tag, message)
+    }
+    #endif
   }
 
   /** For objc compatibility only. */
