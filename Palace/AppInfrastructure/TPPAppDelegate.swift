@@ -183,7 +183,7 @@ class TPPAppDelegate: UIResponder, UIApplicationDelegate {
     performFetchWithCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void
   ) {
 
-    printToConsole(.debug, "Performing fetch with completion handler")
+    Log.debug(#file, "Performing fetch with completion handler")
 
     // we make a record of the start time to find out how long this fetch takes
     let startTime = Date()
@@ -193,8 +193,8 @@ class TPPAppDelegate: UIResponder, UIApplicationDelegate {
       // background fetch is not needed
       // prevent unnecessary fetch in app
 
-      printToConsole(
-        .info,
+      Log.info(
+        #file,
         "Check confirmed that background fetch is not needed. " +
         "Elapsed time = \(-startTime.timeIntervalSinceNow)"
       )
@@ -204,8 +204,8 @@ class TPPAppDelegate: UIResponder, UIApplicationDelegate {
       return
     }
 
-    printToConsole(
-      .info,
+    Log.info(
+      #file,
       "Background fetch starting, doing book registry sync next. " +
       "Elapsed time = \(-startTime.timeIntervalSinceNow)"
     )
@@ -216,9 +216,13 @@ class TPPAppDelegate: UIResponder, UIApplicationDelegate {
       guard errorDocument == nil else {
         // An error occurred in the sync
 
-        printToConsole(
-          .debug,
-          "Book sync failed when doing backround fetch, error document:  \(String(describing: errorDocument)). " +
+        Log.warn(
+          #file,
+          "Book sync failed during background fetch."
+        )
+        Log.debug(
+          #file,
+          "Background fetch sync error document: \(String(describing: errorDocument)). " +
           "Elapsed time = \(-startTime.timeIntervalSinceNow)"
         )
 
@@ -233,8 +237,8 @@ class TPPAppDelegate: UIResponder, UIApplicationDelegate {
         case true:
           // new books are available for download after syncing
 
-          printToConsole(
-            .info,
+          Log.info(
+            #file,
             "Book sync during the background fetch was successful, and new ready books were available for download. " +
             "Elapsed time = \(-startTime.timeIntervalSinceNow)"
           )
@@ -245,8 +249,8 @@ class TPPAppDelegate: UIResponder, UIApplicationDelegate {
         case false:
           // no new books are available after syncing
 
-          printToConsole(
-            .info,
+          Log.info(
+            #file,
             "Book sync during the background fetch was successful, but no new books were available for download. " +
             "Elapsed time = \(-startTime.timeIntervalSinceNow)"
           )

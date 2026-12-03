@@ -64,7 +64,7 @@ class ToastService {
 
       // We must have some text in toast
       guard !toastMessage.isEmpty else {
-        printToConsole(.debug, "Toast message cannot be empty.")
+        Log.debug(#file, "Toast message cannot be empty.")
         return
       }
 
@@ -72,7 +72,7 @@ class ToastService {
       // Access app's windows (all the ones in memory)
       // and then get the window where user is currently
       guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene else {
-        printToConsole(.debug, "No UIWindowScene found")
+        Log.debug(#file, "No UIWindowScene found")
         return
       }
 
@@ -155,7 +155,7 @@ class ToastService {
   private func displayToastView() {
 
     guard let toastWindow = self.toastWindow else {
-      printToConsole(.debug, "ToastWindow is not found for animation")
+      Log.debug(#file, "ToastWindow is not found for animation")
       return
     }
 

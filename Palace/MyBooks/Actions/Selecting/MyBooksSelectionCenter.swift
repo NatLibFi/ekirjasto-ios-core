@@ -44,8 +44,8 @@ class MyBooksSelectionCenter: NSObject {
     let selectionStateAsString: String = BookSelectionStateHelper.stringValue(
       from: selectionState)
 
-    printToConsole(
-      .info,
+    Log.debug(
+      #file,
       "Start book select for book "
         + "with title: '\(book.title)' "
         + "and selection state: \(selectionStateAsString)"
@@ -85,8 +85,8 @@ class MyBooksSelectionCenter: NSObject {
     // so we can update the book registry with
     // the latest book data we have on server
     // (book data in app could already be stale)
-    printToConsole(
-      .info,
+    Log.debug(
+      #file,
       "Start GET request for book \(book.title) to refresh book record data"
     )
 
@@ -101,8 +101,8 @@ class MyBooksSelectionCenter: NSObject {
         let selectedBook = TPPBook(entry: selectedEntry)
       {
 
-        printToConsole(
-          .info,
+        Log.debug(
+          #file,
           "Start POST request and book registry update for selected book: "
             + "\(selectedBook.loggableDictionary())"
         )
@@ -129,8 +129,8 @@ class MyBooksSelectionCenter: NSObject {
     selectionState: BookSelectionState
   ) {
 
-    printToConsole(
-      .info,
+    Log.debug(
+      #file,
       "Sending POST request to select book \(book.title)"
     )
 
@@ -157,8 +157,8 @@ class MyBooksSelectionCenter: NSObject {
 
         let responseStatusCode = (response as? HTTPURLResponse)?.statusCode ?? 0
 
-        printToConsole(
-          .debug,
+        Log.debug(
+          #file,
           "Response status code after sending select book request: '\(responseStatusCode)'"
         )
 
@@ -271,8 +271,8 @@ class MyBooksSelectionCenter: NSObject {
     let selectionStateAsString: String = BookSelectionStateHelper.stringValue(
       from: selectionState)
 
-    printToConsole(
-      .info,
+    Log.debug(
+      #file,
       "Start book unselect for book "
         + "with title: '\(book.title)' "
         + "and selection state: \(selectionStateAsString)"
@@ -313,8 +313,8 @@ class MyBooksSelectionCenter: NSObject {
     // so we can update the book registry with
     // the latest book data we have on server
     // (book data in app could already be stale)
-    printToConsole(
-      .info,
+    Log.debug(
+      #file,
       "Start GET request for book \(book.title) to refresh book record data"
     )
 
@@ -329,8 +329,8 @@ class MyBooksSelectionCenter: NSObject {
         let unselectedBook = TPPBook(entry: unselectedEntry)
       {
 
-        printToConsole(
-          .info,
+        Log.debug(
+          #file,
           "Start unselect request and book registry update for unselected book: "
             + "\(unselectedBook.loggableDictionary())"
         )
@@ -361,8 +361,8 @@ class MyBooksSelectionCenter: NSObject {
     let unselectBookRequest: URLRequest = createUnselectBookRequest(
       unselectBookURL)
 
-    printToConsole(
-      .info,
+    Log.debug(
+      #file,
       "Sending DELETE request for unselecting book \(book.title)"
     )
 
@@ -386,8 +386,8 @@ class MyBooksSelectionCenter: NSObject {
 
         let responseStatusCode = (response as? HTTPURLResponse)?.statusCode ?? 0
 
-        printToConsole(
-          .debug,
+        Log.debug(
+          #file,
           "Response status code after sending unselect book request: '\(responseStatusCode)'"
         )
 

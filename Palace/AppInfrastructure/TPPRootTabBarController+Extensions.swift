@@ -24,7 +24,7 @@ import UIKit
     func handleUserInterfaceStyleChange() {
 
       if appAppearanceHasChanged() {
-        printToConsole(.info, "App appearance was toggled")
+        Log.debug(#file, "App appearance was toggled")
 
         // Always update the tab bar appearance after toggling
         updateTabBarAppearance()
@@ -37,7 +37,7 @@ import UIKit
     // This is a temporary fix that forces tab bar icons to update
     // after toggling to device to dark mode and vice versa
     func updateTabBarAppearance() {
-      printToConsole(.info, "Updating tab bar appearance")
+      Log.debug(#file, "Updating tab bar appearance")
 
       // Mapping the tab bar item's index number with correct image set.
       // Needs to be updated if tabs, tab order, or the icon names ever change...
@@ -83,11 +83,11 @@ import UIKit
     func logCurrentAppAppearance() {
       switch self.traitCollection.userInterfaceStyle {
         case .dark:
-          printToConsole(.info, "App appearance set to dark mode")
+          Log.debug(#file, "App appearance set to dark mode")
         case .light:
-          printToConsole(.info, "App appearance set to light mode")
+          Log.debug(#file, "App appearance set to light mode")
         case .unspecified:
-          printToConsole(.info, "App appearance set to unspecified mode")
+          Log.debug(#file, "App appearance set to unspecified mode")
         }
     }
 
@@ -102,17 +102,17 @@ import UIKit
     // Logs iOS version, for example 18.5
     func logDeviceSystemAndVersion() {
       #if os(iOS)
-        printToConsole(.info, "Current device operating system: iOS")
+        Log.debug(#file, "Current device operating system: iOS")
       #else
-        printToConsole(.info, "Current device operating system: not iOS")
+        Log.debug(#file, "Current device operating system: not iOS")
       #endif
 
-      printToConsole(.info, "Current device system version: \(UIDevice.current.systemVersion)")
+      Log.debug(#file, "Current device system version: \(UIDevice.current.systemVersion)")
     }
 
     // Logs name for the Apple device, such as iPhone or iPad
     func logDeviceModel() {
-      printToConsole(.info, "Current device model: \(UIDevice.current.model)")
+      Log.debug(#file, "Current device model: \(UIDevice.current.model)")
     }
 
     // Logs the horizontal space currently available to the app.
@@ -121,12 +121,12 @@ import UIKit
     func logDeviceHorizontalSizeClass() {
       switch self.traitCollection.horizontalSizeClass {
       case .compact:
-        printToConsole(.info, "Current device horizontal size class: compact")
+        Log.debug(#file, "Current device horizontal size class: compact")
       case .regular:
-        printToConsole(.info, "Current device horizontal size class: regular")
+        Log.debug(#file, "Current device horizontal size class: regular")
       case .unspecified:
-        printToConsole(
-          .info, "Current device horizontal size class: unspecified")
+        Log.debug(
+          #file, "Current device horizontal size class: unspecified")
       }
     }
 
@@ -134,12 +134,12 @@ import UIKit
     func logDeviceInterfaceType() {
       switch UIDevice.current.userInterfaceIdiom {
       case .pad:
-        printToConsole(.info, "Current device interface type: pad")
+        Log.debug(#file, "Current device interface type: pad")
       case .phone:
-        printToConsole(.info, "Current device interface type: phone")
+        Log.debug(#file, "Current device interface type: phone")
       default:
-        printToConsole(
-          .info,
+        Log.debug(
+          #file,
           "Current device interface type: mac, tv, vision, carPlay or unspecified"
         )
       }

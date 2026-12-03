@@ -131,7 +131,7 @@ class UserNotificationService:
 
       // Check if there was an error during the authorization request
       if let error = error {
-        printToConsole(.error, "Error requesting notification authorization: \(error.localizedDescription)")
+        Log.error(#file, "Error requesting notification authorization: \(error.localizedDescription)")
         return
       }
 
@@ -139,14 +139,14 @@ class UserNotificationService:
       // - true if user grants authorization for one or more options (alert, badge, sound)
       // - false if user denies authorization or authorization is undetermined
       if granted {
-        printToConsole(.debug, "User granted notification authorization.")
+        Log.debug(#file, "User granted notification authorization.")
 
         DispatchQueue.main.async {
           UIApplication.shared.registerForRemoteNotifications()
         }
 
       } else {
-        printToConsole(.debug, "User denied notification authorization.")
+        Log.debug(#file, "User denied notification authorization.")
       }
 
     }
@@ -321,7 +321,7 @@ class UserNotificationService:
     ) -> Void
   ) {
 
-    printToConsole(.debug, "App will present remote notification to user")
+    Log.debug(#file, "App will present remote notification to user")
 
     // Define how the notification should be presented to the user.
     let presentationOptions: UNNotificationPresentationOptions = [
@@ -349,7 +349,7 @@ class UserNotificationService:
     withCompletionHandler completionHandler: @escaping () -> Void
   ) {
 
-    printToConsole(.debug, "User did receive a remote notification")
+    Log.debug(#file, "User did receive a remote notification")
 
     // extract the userInfo dictionary from the notification
     // dictionary contains all custom data that was sent with the notification
@@ -587,7 +587,7 @@ class UserNotificationService:
   // Fetches the user's device FCM token from the FCM service
   // and saves it to app's backend storage if it is a new token
   private func fetchAndAddTokenOnLogin() {
-    printToConsole(.debug, "Refreshing user's device FCM token...")
+    Log.debug(#file, "Fetching user's device FCM token during login.")
     
     // Fetching the token registered for the device from FCM service
     fetchFCMTokenFromFCMService { fetchedToken in
@@ -609,7 +609,7 @@ class UserNotificationService:
   func fetchAndRemoveTokenOnLogout(
     completion: @escaping (Bool) -> Void
   ) {
-    printToConsole(.debug, "Refreshing user's device FCM token...")
+    Log.debug(#file, "Fetching user's device FCM token before logout cleanup.")
     
     fetchFCMTokenFromFCMService { fetchedToken in
       
@@ -804,7 +804,7 @@ class UserNotificationService:
   // If this FCM token is already found on storage
   //   -> currently no changes are needed.
   private func updateFCMToken(_ fcmToken: String?) {
-    printToConsole(.debug, "Updating FCM token storage...")
+    Log.debug(#file, "Updating FCM token storage...")
     
     guard let token = fcmToken, !token.isEmpty
     else {
@@ -852,7 +852,7 @@ class UserNotificationService:
     completion: @escaping (Bool?, Error?) -> Void
   ) {
     
-    printToConsole(.debug, "Starting token existence check")
+    Log.debug(#file, "Starting token existence check")
     
     guard let request = createCheckTokenRequest(token) else {
       //printToConsole(.debug, "Failed to create request for checking token")
@@ -899,15 +899,15 @@ class UserNotificationService:
     // Handle the response status code
     switch statusCode {
       case 200:
-        printToConsole(.debug, "FCM token check result: token exists on backend FCM token storage")
+        Log.debug(#file, "FCM token check result: token exists on backend FCM token storage")
         // Return true for token existence + nil for error
         completion(true, nil)
       case 404:
-        printToConsole(.debug, "FCM token check result: token does not exist on backend FCM token storage")
+        Log.debug(#file, "FCM token check result: token does not exist on backend FCM token storage")
         // Return false for token existence + nil for error
         completion(false, nil)
       default:
-        printToConsole(.debug, "Token check could not be completed, unexpected response from backend FCM token storage")
+        Log.warn(#file, "Token check could not be completed, unexpected response from backend FCM token storage")
         
         // Return nil for token existence + nil for error
         completion(nil, error)  // Return nil for existence and error for error (could be nil)
@@ -922,7 +922,7 @@ class UserNotificationService:
   // - token: FCM token value
   private func saveToken(_ token: String) {
     
-    printToConsole(.debug, "Saving FCM token...")
+    Log.debug(#file, "Saving FCM token...")
     
     // Create the URL request
     guard
@@ -971,18 +971,18 @@ class UserNotificationService:
       case 201:
         // Status code is "201 Created"
         // FCM token saving was successful
-        printToConsole(.debug, "FCM token was successfully saved")
+        Log.debug(#file, "FCM token was successfully saved")
       case 200:
         // Status code is "200 OK"
         // FCM token was already found, no need to save
-        printToConsole(.debug, "FCM token was already saved")
+        Log.debug(#file, "FCM token was already saved")
       case 400:
         // Status code is "400 Bad request"
         // FCM token type was malformatted
-        printToConsole(.debug, "FCM token type was wrong for saving")
+        Log.error(#file, "FCM token type was wrong for saving")
       default:
         // FCM token save failed for some reason
-        printToConsole(.debug, "FCM token save failed")
+        Log.error(#file, "FCM token save failed")
     }
     
   }
@@ -1004,7 +1004,7 @@ class UserNotificationService:
       return
     }
     
-    printToConsole(.debug, "Error in saving token: \(error)")
+    Log.error(#file, "Error in saving token: \(error.localizedDescription)")
     
     // Short summary message for the error
     let errorSummary = "PUT FCM token request errored"
@@ -1036,7 +1036,7 @@ class UserNotificationService:
     completion: @escaping (Bool) -> Void
   ) {
     
-    printToConsole(.debug, "Deleting FCM token...")
+    Log.debug(#file, "Deleting FCM token...")
     
     // Create the URL request for deleting the token
     guard let deleteTokenRequest = createDeleteTokenRequest(token) else {
@@ -1093,16 +1093,16 @@ class UserNotificationService:
       case 204:
         // Status code is "204 No Content"
         // FCM token was deleted
-        printToConsole(.debug, "FCM token was deleted successfully")
+        Log.debug(#file, "FCM token was deleted successfully")
         return true
       case 404:
         // Status code is "404 Not Found"
         // FCM token was not found for deletion
-        printToConsole(.debug, "FCM token was not found for deletion")
+        Log.warn(#file, "FCM token was not found for deletion")
         return false  // should this be true?!
       default:
         // FCM token deletion failed for some reason
-        printToConsole(.debug, "FCM token deletion failed")
+        Log.error(#file, "FCM token deletion failed")
         
         return false
     }
@@ -1126,7 +1126,7 @@ class UserNotificationService:
       return
     }
     
-    printToConsole(.debug, "Error in deleting token: \(error)")
+    Log.error(#file, "Error in deleting token: \(error.localizedDescription)")
     
     // Short summary message for the error
     let errorSummary = "DELETE FCM token data request errored"
@@ -1355,7 +1355,7 @@ class UserNotificationService:
     notificationTrigger: UNNotificationTrigger? = nil
   ) -> UNNotificationRequest {
 
-    printToConsole(.debug, "Creating a local notification")
+    Log.debug(#file, "Creating a local notification")
 
     // Create the notification request
     let notificationRequest = UNNotificationRequest.init(
@@ -1395,7 +1395,7 @@ class UserNotificationService:
         )
 
       } else {
-        printToConsole(.debug,"Local notification scheduled succesfully")
+        Log.debug(#file, "Local notification scheduled successfully")
       }
 
 
@@ -1477,10 +1477,7 @@ class UserNotificationService:
     completion: @escaping () -> Void
   ) {
 
-    printToConsole(
-      .debug,
-      "Starting to return a book in background with book identifier: \(book.identifier)"
-    )
+    Log.debug(#file, "Starting to return a book in background with book identifier: \(book.identifier)")
 
     let downloadCenter = MyBooksDownloadCenter.shared
 
@@ -1545,10 +1542,7 @@ class UserNotificationService:
     completion: @escaping () -> Void
   ) {
 
-    printToConsole(
-      .debug,
-      "Starting to borrow a book in background with book identifier: \(book.identifier)"
-    )
+    Log.debug(#file, "Starting to borrow a book in background with book identifier: \(book.identifier)")
 
     let downloadCenter = MyBooksDownloadCenter.shared
 

@@ -79,8 +79,8 @@ import Foundation
     if isLoginRequired() {
       // User is not currently logged in in the app
 
-      printToConsole(
-        .debug,
+      Log.debug(
+        #file,
         "User is not logged in, stop book downloading and show the E-kirjasto login view"
       )
 
@@ -160,8 +160,8 @@ import Foundation
     andRequest initedRequest: URLRequest?
   ) {
 
-    printToConsole(
-      .info,
+    Log.debug(
+      #file,
       "Starting to process download with credentials for book: \(book.loggableShortString())"
     )
 
@@ -218,8 +218,8 @@ import Foundation
     borrowCompletion: (() -> Void)? = nil
   ) {
 
-    printToConsole(
-      .info,
+    Log.debug(
+      #file,
       "Starting to borrow the book: \(book.loggableShortString())"
     )
 
@@ -511,8 +511,8 @@ import Foundation
     andRequest initedRequest: URLRequest?
   ) {
 
-    printToConsole(
-      .info,
+    Log.debug(
+      #file,
       "Starting to process regular download for book: \(book.loggableShortString())"
     )
 
@@ -859,8 +859,8 @@ extension MyBooksDownloadCenter {
     if isLoginRequired() {
       // User is not currently logged in in the app
 
-      printToConsole(
-        .debug,
+      Log.debug(
+        #file,
         "User is not logged in, stop book returning and show the E-kirjasto login view"
       )
 
@@ -878,8 +878,8 @@ extension MyBooksDownloadCenter {
       return
     }
 
-    printToConsole(
-      .info,
+    Log.debug(
+      #file,
       "Starting to return the book: \(book.loggableShortString())"
     )
 
@@ -937,8 +937,8 @@ extension MyBooksDownloadCenter {
     bookIsDownloaded: Bool
   ) {
 
-    printToConsole(
-      .info,
+    Log.debug(
+      #file,
       "Removing book locally"
     )
 
@@ -958,8 +958,8 @@ extension MyBooksDownloadCenter {
     bookIsDownloaded: Bool
   ) {
 
-    printToConsole(
-      .info,
+    Log.debug(
+      #file,
       "Starting to process regular return for book: \(book.loggableShortString())"
     )
 
@@ -985,8 +985,8 @@ extension MyBooksDownloadCenter {
           self.bookRegistry.updateAndRemoveBook(returnedBook)
           UserNotificationService.shared.updateAppBadges()
         } else {
-          printToConsole(
-            .debug,
+          Log.warn(
+            #file,
             "Failed to create book from entry. Book not removed from registry."
           )
         }
@@ -1014,8 +1014,12 @@ extension MyBooksDownloadCenter {
     bookIdentifier: String
   ) {
 
-    printToConsole(
-      .info,
+    Log.warn(
+      #file,
+      "Processing book return error."
+    )
+    Log.debug(
+      #file,
       "Processing book return error for book: \(book.loggableShortString())"
     )
 
@@ -1096,8 +1100,8 @@ extension MyBooksDownloadCenter {
 
   func showGenericReturnFailedAlert(book: TPPBook) {
 
-    printToConsole(
-      .info,
+    Log.debug(
+      #file,
       "Showing generic return failed alert for user"
     )
 
@@ -1134,8 +1138,8 @@ extension MyBooksDownloadCenter {
     account: String? = nil
   ) {
     
-    printToConsole(
-      .info,
+    Log.debug(
+      #file,
       "Start deletion of book local content"
     )
 
@@ -1195,8 +1199,8 @@ extension MyBooksDownloadCenter {
     bookURL: URL
   ) {
 
-    printToConsole(
-      .info,
+    Log.debug(
+      #file,
       "Deleting local content for an audiobook"
     )
 
@@ -1270,8 +1274,8 @@ extension MyBooksDownloadCenter {
   /// Cleans all decrypted files from the cache directory, even when audiobook is not available
   func cleanAllDecryptedFiles() {
 
-    printToConsole(
-      .info,
+    Log.debug(
+      #file,
       "Cleaning all decrypted files from cache directory"
     )
 

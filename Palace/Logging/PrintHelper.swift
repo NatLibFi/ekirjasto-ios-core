@@ -21,6 +21,9 @@ private func logLevelToString(_ level: LogLevel) -> String {
   }
 }
 
+// Use printToConsole function as a development-time debugging helper,
+// not for permanent application logging
+// (use for example Log class functions instead)
 public func printToConsole(
   file: String = #file,
   function: String = #function,
