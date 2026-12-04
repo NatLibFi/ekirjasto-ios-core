@@ -53,11 +53,10 @@ class LCPPassphraseAuthenticationService: LCPAuthenticating {
       TPPNetworkExecutor.shared.GET(loansUrl) { result in
         switch result {
         case .success(let data, _):
-          let responseBody = String(data: data, encoding: .utf8)
           guard let xml = TPPXML(data: data),
                 let entries = xml.children(withName: "entry") as? [TPPXML]
           else {
-            logError("LCP passphrase retrieval error: loans XML parsing failed", "responseBody", responseBody ?? "N/A")
+            logError("LCP passphrase retrieval error: loans XML parsing failed", "responseDataLength", data.count)
             continuation.resume(returning: nil)
             return
           }
@@ -74,7 +73,7 @@ class LCPPassphraseAuthenticationService: LCPAuthenticating {
               }
             }
           }
-          logError("LCP passphrase retrieval error: passphrase not found for \(book.identifier)", "responseBody", responseBody ?? "N/A")
+          logError("LCP passphrase retrieval error: passphrase not found for \(book.identifier)", "responseDataLength", data.count)
           continuation.resume(returning: nil)
         case .failure(let error, _):
           logError("LCP passphrase retrieval error", NSUnderlyingErrorKey, error)

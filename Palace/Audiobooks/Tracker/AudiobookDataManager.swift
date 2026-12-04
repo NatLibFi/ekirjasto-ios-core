@@ -170,9 +170,9 @@ class AudiobookDataManager {
               "libraryId": libraryBook.libraryId,
               "bookId": libraryBook.bookId,
               "requestUrl": requestUrl,
-              "requestBody": String(data: requestBody, encoding: .utf8) ?? "",
+              "requestDataLength": requestBody.count,
               "responseCode": response.statusCode,
-              "responseBody": String(data: (result ?? Data()), encoding: .utf8) ?? ""
+              "responseDataLength": result?.count ?? 0
             ])
             return
           }
@@ -183,7 +183,7 @@ class AudiobookDataManager {
                   "libraryId": libraryBook.libraryId,
                   "bookId": libraryBook.bookId,
                   "requestUrl": requestUrl,
-                  "requestBody": String(data: requestBody, encoding: .utf8) ?? "",
+                  "requestDataLength": requestBody.count,
                   "entryId": responseEntry.id,
                   "entryStatus": responseEntry.status,
                   "entryMessage": responseEntry.message

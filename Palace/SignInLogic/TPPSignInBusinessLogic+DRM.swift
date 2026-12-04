@@ -45,8 +45,7 @@ extension TPPSignInBusinessLogic {
       drm.vendor != nil,
       let clientToken = drm.clientToken else {
 
-        let drm = profileDoc.drm?.first
-        Log.info(#file, "\nLicensor: \(drm?.licensor ?? ["N/A": "N/A"])")
+        Log.debug(#file, "No DRM licensor information was found in the user profile.")
 
         TPPErrorLogger.logError(withCode: .noLicensorToken,
                                  summary: "SignIn: no licensor token in user profile doc",
@@ -58,7 +57,7 @@ extension TPPSignInBusinessLogic {
     }
 
 
-    Log.info(#file, "\nLicensor: \(drm.licensor)")
+    Log.debug(#file, "DRM licensor information was received.")
     userAccount.setLicensor(drm.licensor)
 
     var licensorItems = clientToken.replacingOccurrences(of: "\n", with: "").components(separatedBy: "|")
@@ -85,12 +84,7 @@ extension TPPSignInBusinessLogic {
 
     let vendor = userAccount.licensor?["vendor"] as? String
 
-    Log.info(#file, """
-      ***DRM Auth/Activation Attempt***
-      Token username: \(username)
-      Token password: \(password ?? "N/A")
-      VendorID: \(vendor ?? "N/A")
-      """)
+    Log.debug(#file, "Starting DRM authorization and activation.")
 
     drmAuthorizer?
       .authorize(withVendorID: vendor,
@@ -105,13 +99,10 @@ extension TPPSignInBusinessLogic {
                     }
                   }
 
-                  Log.info(#file, """
-                    Activation success: \(success)
-                    Error: \(error?.localizedDescription ?? "N/A")
-                    DeviceID: \(deviceID ?? "N/A")
-                    UserID: \(userID ?? "N/A")
-                    ***DRM Auth/Activation completion***
-                    """)
+                  Log.debug(
+                    #file,
+                    "DRM authorization and activation completed. Success: \(success). Error: \(error?.localizedDescription ?? "N/A")"
+                  )
 
                   var success = success
 

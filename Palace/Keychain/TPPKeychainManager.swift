@@ -48,7 +48,7 @@ import PalaceAudiobookToolkit
       
       let status = SecItemDelete(query as CFDictionary)
       if status != errSecSuccess && status != errSecItemNotFound {
-        Log.info(#file, "Error deleting Keychain item for class \(secClass): \(status)")
+        Log.error(#file, "Error deleting Keychain item for class \(secClass): \(status)")
         
       }
     }

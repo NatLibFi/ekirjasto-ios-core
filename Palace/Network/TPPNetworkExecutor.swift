@@ -65,8 +65,7 @@ enum NYPLResult<SuccessInfo> {
   func GET(_ reqURL: URL,
            useTokenIfAvailable: Bool = true,
            completion: @escaping (_ result: NYPLResult<Data>) -> Void) {
-    //Print where we are making the get request to
-    print("GET:", reqURL.absoluteString)
+    Log.debug(#file, "GET request: \(reqURL.absoluteString)")
     let req = request(for: reqURL, useTokenIfAvailable: useTokenIfAvailable)
     executeRequest(req, completion: completion)
   }
@@ -168,7 +167,7 @@ extension TPPNetworkExecutor: TPPRequestExecuting {
   ///   - completion: Always called when the resource is either fetched from
     //If we use Ekirjasto as our authentication definition, execute this
     if let authDefinition = TPPUserAccount.sharedAccount().authDefinition, authDefinition.isEkirjasto {
-      print("Ekirjasto execution")
+      Log.debug(#file, "Executing request using E-kirjasto authentication")
       //If there is a token, execute request with the token
       executeRequestWithToken(req, completion: completion)
       }
@@ -241,7 +240,7 @@ extension TPPNetworkExecutor: TPPRequestExecuting {
                                completion: @escaping (_: NYPLResult<Data>) -> Void) -> URLSessionDataTask {
     let task = urlSession.dataTask(with: request)
     responder.addCompletion(completion, taskID: task.taskIdentifier)
-    Log.info(#file, "Task \(task.taskIdentifier): starting request \(request.loggableString)")
+    Log.debug(#file, "Task \(task.taskIdentifier): starting request \(request.loggableString)")
     task.resume()
     return task
   }
@@ -367,8 +366,7 @@ extension TPPNetworkExecutor {
                  completion: @escaping (_ result: Data?, _ response: URLResponse?,  _ error: Error?) -> Void) -> URLSessionDataTask {
     var req = request(for: reqURL)
     req.httpMethod = "PUT"
-    //Print where we are making the PUT request to
-    print("PUT:", reqURL.absoluteString)
+    Log.debug(#file, "PUT request: \(reqURL.absoluteString)")
     let completionWrapper: (_ result: NYPLResult<Data>) -> Void = { result in
       switch result {
       case let .success(data, response): completion(data, response, nil)
@@ -415,7 +413,7 @@ extension TPPNetworkExecutor {
       
       guard let username = TPPUserAccount.sharedAccount().username,
             let password = TPPUserAccount.sharedAccount().pin else {
-        Log.info(#file, "Failed to refresh token due to missing credentials!")
+        Log.warn(#file, "Failed to refresh token because credentials are missing.")
         self.isRefreshing = false
         completion?(nil)
         return
@@ -453,7 +451,7 @@ extension TPPNetworkExecutor {
           completion?(nil)
           
         case .failure(let error):
-          Log.info(#file, "Failed to refresh token with error: \(error)")
+          Log.warn(#file, "Failed to refresh token: \(error.localizedDescription)")
           completion?(nil)
         }
       }
@@ -466,7 +464,7 @@ extension TPPNetworkExecutor {
       let task = retryQueue.removeFirst()
       guard let request = task.originalRequest else { continue }
       self.executeRequest(request) { _ in
-        Log.info(#file, "Task Successfully resumed after token refresh")
+        Log.debug(#file, "Request resumed successfully after token refresh.")
       }
     }
   }
@@ -497,8 +495,7 @@ extension TPPNetworkExecutor {
     var request = URLRequest(url: url)
     request.httpMethod = "POST"
     
-    //Prints the token
-    print("token \(token)")
+    Log.debug(#file, "Authenticating with the current token")
     //Set the token into the header as bearer
     request.setValue(
       "Bearer \(token)",
@@ -515,7 +512,7 @@ extension TPPNetworkExecutor {
             let sharedAccount = TPPUserAccount.sharedAccount()
             //Get accessToken from the data and set it to the account
                 if let accessToken = json["access_token"] as? String {
-                    print("ACCESS TOKEN \(accessToken)")
+                    Log.debug(#file, "Received a new access token")
                     sharedAccount.setAuthToken(accessToken,barcode: nil, pin: nil, expirationDate: nil)
                 }
             //Get permanent id from patron info and set it to the account
@@ -524,7 +521,7 @@ extension TPPNetworkExecutor {
                         if let patronObject = try JSONSerialization.jsonObject(with: patronData, options: []) as? [String: Any] {
                             if let patronPermanentId = patronObject["permanent_id"] as? String {
                               sharedAccount.setPatronPermanentId(patronPermanentId)
-                              print("PERMANENT ID \(patronPermanentId)")
+                              Log.debug(#file, "Received the patron permanent ID")
                             }
                         }
                     }
@@ -536,7 +533,8 @@ extension TPPNetworkExecutor {
             }
           
         } catch {
-            print("Virhe JSONin käsittelyssä: \(error.localizedDescription)")
+            Log.warn(#file, "Failed to decode the token authentication response.")
+            Log.debug(#file, "Token authentication response decoding error: \(error.localizedDescription)")
         }
 
       } else {
@@ -546,7 +544,10 @@ extension TPPNetworkExecutor {
           logic?.performLogOut()
           }
         }
-        print("authenticateWithToken error: \(String(describing: error?.localizedDescription)) data: \(String(describing: String(data:data!,encoding: .utf8)))")
+        Log.warn(#file, "Token authentication request failed.")
+        if let error {
+          Log.debug(#file, "Token authentication request error: \(error.localizedDescription)")
+        }
       }
       
       if let httpResponse = response as? HTTPURLResponse {

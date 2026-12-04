@@ -49,7 +49,7 @@ import Foundation
         NYPLADEPT.sharedInstance().delegate = self
       }
     #else
-      NSLog("Cannot import ADEPT")
+      Log.warn(#file, "Cannot import ADEPT.")
     #endif
 
     let backgroundIdentifier = (Bundle.main.bundleIdentifier ?? "") + ".downloadCenterBackgroundIdentifier"
@@ -79,8 +79,8 @@ import Foundation
     if isLoginRequired() {
       // User is not currently logged in in the app
 
-      printToConsole(
-        .debug,
+      Log.debug(
+        #file,
         "User is not logged in, stop book downloading and show the E-kirjasto login view"
       )
 
@@ -132,7 +132,7 @@ import Foundation
         .Unsupported:
         // return because these states mean
         // that the book has already been downloaded
-        NSLog("Ignoring nonsensical download request.")
+        Log.debug(#file, "Ignoring download request because the book is already downloaded or unsupported.")
         return
 
     }
@@ -160,8 +160,8 @@ import Foundation
     andRequest initedRequest: URLRequest?
   ) {
 
-    printToConsole(
-      .info,
+    Log.debug(
+      #file,
       "Starting to process download with credentials for book: \(book.loggableShortString())"
     )
 
@@ -218,8 +218,8 @@ import Foundation
     borrowCompletion: (() -> Void)? = nil
   ) {
 
-    printToConsole(
-      .info,
+    Log.debug(
+      #file,
       "Starting to borrow the book: \(book.loggableShortString())"
     )
 
@@ -346,7 +346,7 @@ import Foundation
         // is send as an authentication documentation from backend,
         // not as a problem document.
         // It means that we never end up to this case.
-        NSLog("Invalid credentials problem when borrowing a book, present sign in VC")
+        Log.warn(#file, "Invalid credentials problem when borrowing a book; presenting sign-in view.")
 
         reauthenticator.authenticateIfNeeded(
           userAccount,
@@ -511,8 +511,8 @@ import Foundation
     andRequest initedRequest: URLRequest?
   ) {
 
-    printToConsole(
-      .info,
+    Log.debug(
+      #file,
       "Starting to process regular download for book: \(book.loggableShortString())"
     )
 
@@ -710,7 +710,7 @@ import Foundation
     guard let info = downloadInfo(forBookIdentifier: identifier) else {
       let state = bookRegistry.state(for: identifier)
       if state != .DownloadFailed {
-        NSLog("Ignoring nonsensical cancellation request.")
+      Log.debug(#file, "Ignoring cancellation request because there is no active download to cancel.")
         return
       }
 
@@ -791,7 +791,6 @@ import Foundation
     ) {
       let summaryWrongHeaders = "Overdrive audiobook fulfillment: wrong headers"
       let nA = "N/A"
-      let responseHeadersKey = "responseHeaders"
       let acquisitionURLKey = "acquisitionURL"
       let bookKey = "book"
       let bookRegistryStateKey = "bookRegistryState"
@@ -802,8 +801,8 @@ import Foundation
         TPPErrorLogger.logError(
           error, summary: summary,
           metadata: [
-            responseHeadersKey: responseHeaders ?? nA,
-            acquisitionURLKey: url?.absoluteString ?? nA,
+            "responseHeaderNames": responseHeaders?.keys.map { String(describing: $0) } ?? [],
+            acquisitionURLKey: url?.loggableString ?? nA,
             bookKey: book.loggableDictionary,
             bookRegistryStateKey: TPPBookStateHelper.stringValue(from: state),
           ])
@@ -829,8 +828,8 @@ import Foundation
           withCode: .overdriveFulfillResponseParseFail,
           summary: summaryWrongHeaders,
           metadata: [
-            responseHeadersKey: responseHeaders ?? nA,
-            acquisitionURLKey: url?.absoluteString ?? nA,
+            "responseHeaderNames": responseHeaders?.keys.map { String(describing: $0) } ?? [],
+            acquisitionURLKey: url?.loggableString ?? nA,
             bookKey: book.loggableDictionary,
             bookRegistryStateKey: TPPBookStateHelper.stringValue(from: state),
           ])
@@ -859,8 +858,8 @@ extension MyBooksDownloadCenter {
     if isLoginRequired() {
       // User is not currently logged in in the app
 
-      printToConsole(
-        .debug,
+      Log.debug(
+        #file,
         "User is not logged in, stop book returning and show the E-kirjasto login view"
       )
 
@@ -878,8 +877,8 @@ extension MyBooksDownloadCenter {
       return
     }
 
-    printToConsole(
-      .info,
+    Log.debug(
+      #file,
       "Starting to return the book: \(book.loggableShortString())"
     )
 
@@ -893,7 +892,7 @@ extension MyBooksDownloadCenter {
       if let fulfillmentId = bookRegistry.fulfillmentId(forIdentifier: identifier),
         userAccount.authDefinition?.needsAuth == true
       {
-        NSLog("Return attempt for book. userID: %@", userAccount.userID ?? "")
+        Log.debug(#file, "Returning the book through Adobe DRM.")
 
         NYPLADEPT.sharedInstance().returnLoan(
           fulfillmentId,
@@ -902,7 +901,7 @@ extension MyBooksDownloadCenter {
         ) { success, error in
 
           if !success {
-            NSLog("Failed to return loan via NYPLAdept.")
+            Log.warn(#file, "Failed to return loan via NYPL ADEPT.")
           }
 
         }
@@ -937,8 +936,8 @@ extension MyBooksDownloadCenter {
     bookIsDownloaded: Bool
   ) {
 
-    printToConsole(
-      .info,
+    Log.debug(
+      #file,
       "Removing book locally"
     )
 
@@ -958,8 +957,8 @@ extension MyBooksDownloadCenter {
     bookIsDownloaded: Bool
   ) {
 
-    printToConsole(
-      .info,
+    Log.debug(
+      #file,
       "Starting to process regular return for book: \(book.loggableShortString())"
     )
 
@@ -985,8 +984,8 @@ extension MyBooksDownloadCenter {
           self.bookRegistry.updateAndRemoveBook(returnedBook)
           UserNotificationService.shared.updateAppBadges()
         } else {
-          printToConsole(
-            .debug,
+          Log.warn(
+            #file,
             "Failed to create book from entry. Book not removed from registry."
           )
         }
@@ -1014,8 +1013,12 @@ extension MyBooksDownloadCenter {
     bookIdentifier: String
   ) {
 
-    printToConsole(
-      .info,
+    Log.warn(
+      #file,
+      "Processing book return error."
+    )
+    Log.debug(
+      #file,
       "Processing book return error for book: \(book.loggableShortString())"
     )
 
@@ -1096,8 +1099,8 @@ extension MyBooksDownloadCenter {
 
   func showGenericReturnFailedAlert(book: TPPBook) {
 
-    printToConsole(
-      .info,
+    Log.debug(
+      #file,
       "Showing generic return failed alert for user"
     )
 
@@ -1134,8 +1137,8 @@ extension MyBooksDownloadCenter {
     account: String? = nil
   ) {
     
-    printToConsole(
-      .info,
+    Log.debug(
+      #file,
       "Start deletion of book local content"
     )
 
@@ -1151,7 +1154,7 @@ extension MyBooksDownloadCenter {
       // It represents the UUID of the library in circulation managed.
 
       // Return if book file url could not be formed
-      NSLog("WARNING: Could not find book to delete local content.")
+      Log.warn(#file, "Could not find the book to delete local content.")
       return
     }
 
@@ -1182,7 +1185,7 @@ extension MyBooksDownloadCenter {
 
     } catch {
 
-      NSLog("Failed to remove local content for download: \(error.localizedDescription)")
+      Log.warn(#file, "Failed to remove local content for download: \(error.localizedDescription)")
 
     }
 
@@ -1195,8 +1198,8 @@ extension MyBooksDownloadCenter {
     bookURL: URL
   ) {
 
-    printToConsole(
-      .info,
+    Log.debug(
+      #file,
       "Deleting local content for an audiobook"
     )
 
@@ -1270,8 +1273,8 @@ extension MyBooksDownloadCenter {
   /// Cleans all decrypted files from the cache directory, even when audiobook is not available
   func cleanAllDecryptedFiles() {
 
-    printToConsole(
-      .info,
+    Log.debug(
+      #file,
       "Cleaning all decrypted files from cache directory"
     )
 
@@ -1340,7 +1343,7 @@ extension MyBooksDownloadCenter: URLSessionDownloadDelegate {
     didResumeAtOffset fileOffset: Int64,
     expectedTotalBytes: Int64
   ) {
-    NSLog("Ignoring unexpected resumption.")
+    Log.debug(#file, "Ignoring unexpected download resumption.")
   }
   
   func urlSession(
@@ -1378,12 +1381,12 @@ extension MyBooksDownloadCenter: URLSessionDownloadDelegate {
 #endif
       default:
         if TPPOPDSAcquisitionPath.supportedTypes().contains(mimeType) {
-          NSLog("Presuming no DRM for unrecognized MIME type \"\(mimeType)\".")
+          Log.debug(#file, "Presuming no DRM for unrecognized MIME type \"\(mimeType)\".")
           if let info = downloadInfo(forBookIdentifier: book.identifier)?.withRightsManagement(.none) {
             bookIdentifierToDownloadInfo[book.identifier] = info
           }
         } else {
-          NSLog("Authentication might be needed after all")
+          Log.debug(#file, "Authentication might be needed for this download.")
           downloadTask.cancel()
           bookRegistry.setState(.DownloadFailed, for: book.identifier)
           broadcastUpdate()
@@ -1451,7 +1454,7 @@ extension MyBooksDownloadCenter: URLSessionDownloadDelegate {
           logBookDownloadFailure(book, reason: "Received PDF for AdobeDRM rights", downloadTask: downloadTask, metadata: nil)
           failureRequiringAlert = true
         } else if let acsmData = try? Data(contentsOf: location) {
-          NSLog("Download finished. Fulfilling with userID: \(userAccount.userID ?? "")")
+          Log.debug(#file, "Download finished; fulfilling the Adobe DRM loan.")
           NYPLADEPT.sharedInstance().fulfill(withACSMData: acsmData, tag: book.identifier, userID: userAccount.userID, deviceID: userAccount.deviceID)
         }
 #endif
@@ -1670,8 +1673,8 @@ extension MyBooksDownloadCenter {
       _ = try FileManager.default.replaceItemAt(licenseUrl, withItemAt: fileUrl)
     } catch {
       TPPErrorLogger.logError(error, summary: "Error renaming LCP license file", metadata: [
-        "fileUrl": fileUrl.absoluteString,
-        "licenseUrl": licenseUrl.absoluteString,
+        "fileURLAvailable": true,
+        "licenseURLAvailable": true,
         "book": book.loggableDictionary
       ])
       failDownloadWithAlert(for: book, withMessage: error.localizedDescription)
@@ -1690,8 +1693,8 @@ extension MyBooksDownloadCenter {
         let summary = "\(String(describing: book.distributor)) LCP license fulfillment error"
         TPPErrorLogger.logError(error, summary: summary, metadata: [
           "book": book.loggableDictionary,
-          "licenseURL": licenseUrl.absoluteString,
-          "localURL": localUrl?.absoluteString ?? "N/A"
+          "licenseURLAvailable": true,
+          "localURLAvailable": localUrl != nil
         ])
         let errorMessage = "Fulfilment Error: \(error.localizedDescription)"
         self.failDownloadWithAlert(for: book, withMessage: errorMessage)
@@ -1889,8 +1892,8 @@ extension MyBooksDownloadCenter {
       logBookDownloadFailure(book, reason: "Couldn't move book to final disk location", downloadTask: downloadTask, metadata: [
         "moveError": moveError,
         "removeError": removeError?.localizedDescription ?? "N/A",
-        "sourceLocation": sourceLocation.absoluteString,
-        "finalFileURL": finalFileURL.absoluteString
+        "sourceLocationAvailable": true,
+        "finalFileURLAvailable": true
       ])
     }
     
@@ -1910,8 +1913,8 @@ extension MyBooksDownloadCenter {
                              downloadTask: downloadTask,
                              metadata: [
                               "replaceError": error,
-                              "destinationFileURL": destURL as Any,
-                              "sourceFileURL": sourceLocation as Any
+                              "destinationFileURLAvailable": true,
+                              "sourceFileURLAvailable": true
                              ])
     }
     
@@ -1936,7 +1939,7 @@ extension MyBooksDownloadCenter {
   
   func contentDirectoryURL(_ account: String?) -> URL? {
     guard let directoryURL = TPPBookContentMetadataFilesHelper.directory(for: account ?? "")?.appendingPathComponent("content") else {
-      NSLog("[contentDirectoryURL] nil directory.")
+      Log.warn(#file, "Could not determine the content directory URL.")
       return nil
     }
     
@@ -1945,7 +1948,7 @@ extension MyBooksDownloadCenter {
       do {
         try FileManager.default.createDirectory(at: directoryURL, withIntermediateDirectories: true, attributes: nil)
       } catch {
-        NSLog("Failed to create directory.")
+        Log.warn(#file, "Failed to create the content directory.")
         return nil
       }
     }
@@ -2048,13 +2051,13 @@ extension MyBooksDownloadCenter: NYPLADEPTDelegate {
       do {
         try fileManager.removeItem(at: fileURL)
       } catch {
-        print("Remove item error: \(error)")
+        Log.warn(#file, "Failed to remove the existing downloaded file: \(error.localizedDescription)")
       }
       
       guard let destURL = fileUrl(for: book.identifier), let adeptToURL = adeptToURL else {
         TPPErrorLogger.logError(withCode: .adobeDRMFulfillmentFail, summary: "Adobe DRM error: destination file URL unavailable", metadata: [
           "adeptError": adeptError ?? "N/A",
-          "fileURLToRemove": adeptToURL ?? "N/A",
+          "fileURLToRemoveAvailable": adeptToURL != nil,
           "book": book.loggableDictionary,
           "AdobeFulfilmmentID": fulfillmentID ?? "N/A",
           "AdobeRights": rights,
@@ -2071,8 +2074,8 @@ extension MyBooksDownloadCenter: NYPLADEPTDelegate {
         TPPErrorLogger.logError(withCode: .adobeDRMFulfillmentFail, summary: "Adobe DRM error: failure copying file", metadata: [
           "adeptError": adeptError ?? "N/A",
           "copyError": error,
-          "fromURL": adeptToURL,
-          "destURL": destURL,
+          "fromURLAvailable": true,
+          "destURLAvailable": true,
           "book": book.loggableDictionary,
           "AdobeFulfilmmentID": fulfillmentID ?? "N/A",
           "AdobeRights": rights,
@@ -2082,7 +2085,7 @@ extension MyBooksDownloadCenter: NYPLADEPTDelegate {
     } else {
       TPPErrorLogger.logError(withCode: .adobeDRMFulfillmentFail, summary: "Adobe DRM error: did not finish download", metadata: [
         "adeptError": adeptError ?? "N/A",
-        "adeptToURL": adeptToURL ?? "N/A",
+        "adeptToURLAvailable": adeptToURL != nil,
         "book": book.loggableDictionary,
         "AdobeFulfilmmentID": fulfillmentID ?? "N/A",
         "AdobeRights": rights,
@@ -2099,7 +2102,7 @@ extension MyBooksDownloadCenter: NYPLADEPTDelegate {
     do {
       try rightsData.write(to: URL(fileURLWithPath: rightsFilePath))
     } catch {
-      print("Failed to store rights data.")
+      Log.warn(#file, "Failed to store Adobe DRM rights data.")
     }
     
     if isReturnable, let fulfillmentID = fulfillmentID {

@@ -45,7 +45,7 @@ import UIKit
       })
       
       let cancelAction = UIAlertAction.init(title: Strings.Generic.cancel, style: .cancel, handler: { (action) in
-        Log.info(#file, "User cancelled bookmark server delete.")
+        Log.debug(#file, "User cancelled bookmark server deletion.")
       })
       
       alert.addAction(deleteAction)

@@ -259,7 +259,7 @@ class TPPSignInBusinessLogic: NSObject, TPPSignedInStateProvider, TPPCurrentLibr
         let authorization = "Bearer \(authToken)"
         req.addValue(authorization, forHTTPHeaderField: "Authorization")
       } else {
-        Log.info(#file, "Auth token expected, but none is available.")
+        Log.warn(#file, "Auth token was expected, but none was available.")
         TPPErrorLogger.logError(withCode: .validationWithoutAuthToken,
                                  summary: "Error \(authTypeStr): No token available during OAuth/SAML authentication validation",
                                  metadata: [
