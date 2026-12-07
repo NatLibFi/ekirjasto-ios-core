@@ -61,8 +61,8 @@ class AccessibilityViewBuilder {
       return []
     }
     
-    printToConsole(
-      .debug,
+    Log.debug(
+      #file,
       "bookAccessibility: \(bookAccessibility.loggableBookAccessibility())"
     )
     

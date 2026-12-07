@@ -267,7 +267,7 @@ struct DependentsView: View {
    This function first uses the stored delegate token to get a valid e-kirjasto token. Once the e-kirjasto token is obtained, it uses it to fetch the user's dependents. The result is stored in properties for later use and updates the UI accordingly.
    */
   func getDependents(){
-    print("Getting dependents...")
+    Log.debug(#file, "Fetching dependents")
     
     // Get the permanent ID of the signed in user
     let patronPermanentId = TPPUserAccount.sharedAccount().patronPermantId!
@@ -300,13 +300,15 @@ struct DependentsView: View {
           case .failure(let error):
             // Handle error in fetching dependents
             self.isLoading = false
-            print("error: \(error)")
+            Log.warn(#file, "Failed to fetch dependents.")
+            Log.debug(#file, "Dependents request error: \(error.localizedDescription)")
           }
         }
       case .failure(let error):
         // Handle error in getting the e-kirjasto token
         self.isLoading = false
-        print("error: \(error)")
+        Log.warn(#file, "Failed to fetch the E-kirjasto token for dependents.")
+        Log.debug(#file, "E-kirjasto token request error: \(error.localizedDescription)")
       }
     }
   }
@@ -319,7 +321,7 @@ struct DependentsView: View {
    - result: A `Result<String, Error>` containing the token on success or an `Error` on failure.
    */
   func getEkirjastoToken(completion: @escaping (Result<String, Error>) -> Void) {
-    print("Starting getEkirjastoToken...")
+    Log.debug(#file, "Fetching the E-kirjasto token for dependents")
     
     // Get the stored delegate token of the user
     let delegateToken = TPPUserAccount.sharedAccount().authToken!
@@ -333,7 +335,7 @@ struct DependentsView: View {
           // Parse the JSON response to extract the token
           if let jsonResponse = try JSONSerialization.jsonObject(with: data, options: []) as? [String: Any],
              let token = jsonResponse["token"] as? String {
-            print("We got this token from circulation: \(token)")
+            Log.debug(#file, "Received the E-kirjasto token for dependents")
             completion(.success(token))
           } else {
             // Handle the case where the JSON response does not contain the expected data
@@ -342,7 +344,8 @@ struct DependentsView: View {
           }
         } catch {
           // Handle JSON parsing errors
-          print("Decoding error: \(error)")
+          Log.warn(#file, "Failed to decode the E-kirjasto token response.")
+          Log.debug(#file, "E-kirjasto token response decoding error: \(error.localizedDescription)")
           completion(.failure(error))
         }
       case .failure(let error):
@@ -361,7 +364,7 @@ struct DependentsView: View {
    - result: A `Result<[Dependent], Error>` containing the list of dependents on success or an `Error` on failure.
    */
   func getDependentsRequest(accessToken: String, patronPermanantId: String, completion: @escaping (Result<[Dependent], Error>) -> Void) {
-    print("Start Dependents request: \(accessToken)")
+    Log.debug(#file, "Starting dependents request")
     
     // Get the relations link and replace "patron" with the provided patron permanent ID
     let relationsString = getLink(forRel: "relations")
@@ -373,7 +376,7 @@ struct DependentsView: View {
         do {
           // Decode the json reponse into Depenedent objects and return them as a list
           let decodedData = try JSONDecoder().decode(LoikkaResponse.self, from: response)
-          print("Dependents: \(decodedData.items)")
+          Log.debug(#file, "Received dependents response with \(decodedData.items.count) dependents")
           completion(.success(decodedData.items))
         } catch {
           let parsingError = NSError(domain: "", code: 0, userInfo: [NSLocalizedDescriptionKey: "JSON response does not contain the expected data"])
@@ -392,7 +395,7 @@ struct DependentsView: View {
    - dependent: The Dependent user has selected for invitation
    */
   func sendInviteToDependent(dependent: Dependent) {
-    print("Start Dependent invite function")
+    Log.debug(#file, "Starting dependent invitation")
 
     // Check here that the typed in email is valid and proceed if it's valid. Otherwise, show an alert.
     let emailValid = validate(self.inputEmail)
@@ -424,14 +427,15 @@ struct DependentsView: View {
     do {
       jsonData = try JSONEncoder().encode(dictionary)
     } catch {
-      print("Error encoding dictionary to JSON: \(error)")
+      Log.warn(#file, "Failed to encode the dependent invitation request.")
+      Log.debug(#file, "Dependent invitation encoding error: \(error.localizedDescription)")
     }
 
     // just to be safe
     guard let inviteUrl = getLink(forRel: "invite"),
           let requestBody = jsonData
     else {
-      print("Invalid Dependent invite URL or JSON request body")
+      Log.warn(#file, "Could not create the dependent invitation request.")
       return
     }
 
@@ -451,8 +455,7 @@ struct DependentsView: View {
       // When the request is made successfully, show the user a message, print the response and update UI properties
 
         case .success(let response):
-          if let responseString = String(data: response, encoding: .utf8) {
-            print("response: \(responseString)")
+          if String(data: response, encoding: .utf8) != nil {
             self.isLoadingSend = false
             self.showSuccess = true
             self.alertMessage = tsx.thanks
@@ -465,13 +468,15 @@ struct DependentsView: View {
                 NSLocalizedDescriptionKey: "Failed to convert data to string"
               ]
             )
-            print("error: \(conversionError)")
+            Log.warn(#file, "Failed to process the dependent invitation response.")
+            Log.debug(#file, "Dependent invitation response conversion error: \(conversionError.localizedDescription)")
           }
 
         case .failure(let error):
           // Handle reqeust errors
           self.isLoadingSend = false
-          print("fail: \(error)")
+          Log.warn(#file, "Dependent invitation request failed.")
+          Log.debug(#file, "Dependent invitation request error: \(error.localizedDescription)")
         }
 
     }
@@ -509,7 +514,7 @@ struct DependentsView: View {
    - result: A `Result<Data, HTTPError>` containing the response data on success or an `HTTPError` on failure.
    */
   func createHTTPRequest(httpMethod: String, url: String, accessToken: String, jsonRequestBody: Data? = nil, contentType: String? = nil, completion: @escaping (Result<Data, HTTPError>) -> Void) {
-    print("Starting createHTTPRequest...")
+    Log.debug(#file, "Starting dependent HTTP request: \(httpMethod)")
     
     // Set up the http request with given arguments
     let url = URL(string: url)!
@@ -529,13 +534,12 @@ struct DependentsView: View {
     
     // Execute the request and handle errors based on the response status code.
     let task = URLSession.shared.dataTask(with: request) { data, response, error in
-      print("HTTP request to: \(request)")
-      
       // Handle any request error
       if let error = error {
         self.showAlert = true
         self.alertMessage = HTTPError.unknown.errorMessage()
-        print("Request error: \(error)")
+        Log.warn(#file, "Dependent HTTP request failed.")
+        Log.debug(#file, "Dependent HTTP request error: \(error.localizedDescription)")
         completion(.failure(.unknown))
         return
       }
@@ -564,7 +568,7 @@ struct DependentsView: View {
         // Handle non-2xx status codes and show an alert
         self.showAlert = true
         self.alertMessage = HTTPError.serverError.errorMessage()
-        print("HTTP status code: \(httpResponse.statusCode)")
+        Log.warn(#file, "Dependent HTTP request returned status code \(httpResponse.statusCode).")
         // Use a default error for non-2xx status codes
         completion(.failure(.serverError))
       }

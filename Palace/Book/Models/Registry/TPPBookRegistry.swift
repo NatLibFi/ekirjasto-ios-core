@@ -145,6 +145,19 @@ class TPPBookRegistry: NSObject, TPPBookRegistrySyncing {
   @objc
   enum RegistryState: Int {
     case unloaded, loading, loaded, syncing
+
+    var logDescription: String {
+      switch self {
+      case .unloaded:
+        return "unloaded"
+      case .loading:
+        return "loading"
+      case .loaded:
+        return "loaded"
+      case .syncing:
+        return "syncing"
+      }
+    }
   }
 
   private let registryFolderName = "registry"
@@ -392,27 +405,18 @@ class TPPBookRegistry: NSObject, TPPBookRegistrySyncing {
   func syncLoansAndHolds(
     completion: completionType? = nil
   ) {
-    printToConsole(
-      .info,
-      "Book registry starting loans+holds sync..."
-    )
+    Log.info(#file, "Book registry starting loans+holds sync.")
 
     // if loansURL is not found, return
     guard let loansUrl = AccountsManager.shared.currentAccount?.loansUrl else {
-      printToConsole(
-        .info,
-        "Book registry aborting loans+holds sync, no URL for loans+holds feed"
-      )
+      Log.warn(#file, "Book registry aborting loans+holds sync: no loans and holds feed URL.")
       completion?(nil, false)
       return
     }
 
     // if already synced with this URL, return
     if syncUrl == loansUrl {
-      printToConsole(
-        .info,
-        "Book registry skipping loans+holds sync, already synced"
-      )
+      Log.debug(#file, "Book registry skipping loans and holds sync: already synced.")
       completion?(nil, false)
       return
     }
@@ -420,10 +424,7 @@ class TPPBookRegistry: NSObject, TPPBookRegistrySyncing {
     // setting state and syncUrl for book registry syncing
     state = .syncing
     syncUrl = loansUrl
-    printToConsole(
-      .info,
-      "[LOANS+HOLDS SYNC START] book registry state: \(self.state) and syncURL: \(syncUrl as URL?)"
-    )
+    Log.debug(#file, "[LOANS+HOLDS SYNC START] Book registry state: \(self.state.logDescription), sync URL: \(syncUrl as URL?).")
 
     TPPOPDSFeed.withURL(loansUrl, shouldResetCache: true) {
       feed, errorDocument in
@@ -435,18 +436,12 @@ class TPPBookRegistry: NSObject, TPPBookRegistrySyncing {
         defer {
           self.state = .loaded
           self.syncUrl = nil
-          printToConsole(
-            .info,
-            "[LOANS+HOLDS SYNC END] book registry state: \(self.state) and syncURL: \(self.syncUrl as URL?)"
-          )
+          Log.debug(#file, "[LOANS+HOLDS SYNC END] Book registry state: \(self.state.logDescription), sync URL reset to nil.")
         }
 
         // return as it is not the right time to do sync
         if self.syncUrl != loansUrl {
-          printToConsole(
-            .info,
-            "Book registry aborting loans+holds sync, syncURL mismatch"
-          )
+          Log.warn(#file, "Book registry aborting loans and holds sync: sync URL mismatch.")
           completion?(nil, false)
           return
         }
@@ -457,10 +452,7 @@ class TPPBookRegistry: NSObject, TPPBookRegistrySyncing {
         // - and no number of ready books (false)
         // and return
         if let errorDocument = errorDocument {
-          printToConsole(
-            .info,
-            "Book registry aborting loans+holds sync, errorDocument created"
-          )
+          Log.warn(#file, "Book registry aborting loans and holds sync: error document created.")
           completion?(errorDocument, false)
           return
         }
@@ -471,10 +463,7 @@ class TPPBookRegistry: NSObject, TPPBookRegistrySyncing {
         // - and no number of ready books (false)
         // and return.
         guard let feed = feed else {
-          printToConsole(
-            .info,
-            "Book registry aborting loans+holds sync, no feed"
-          )
+          Log.warn(#file, "Book registry aborting loans and holds sync: no feed.")
           completion?(nil, false)
           return
         }
@@ -499,10 +488,7 @@ class TPPBookRegistry: NSObject, TPPBookRegistrySyncing {
             continue
           }
 
-          printToConsole(
-            .info,
-            "Book in loans+holds feed: \(book.title)"
-          )
+          Log.debug(#file, "Processing book in loans and holds feed: \(book.title)")
 
           // This book is still in feed so it is still valid.
           // We take the book off from the books to be deleted
@@ -558,10 +544,7 @@ class TPPBookRegistry: NSObject, TPPBookRegistrySyncing {
 
         // First get the books from registry that the user has on hold
         for book in self.heldBooks {
-          printToConsole(
-            .info,
-            "Book on hold: \(book.title)"
-          )
+          Log.debug(#file, "Checking availability for held book: \(book.title)")
 
           book.defaultAcquisition?.availability.matchUnavailable(
             nil,
@@ -579,10 +562,7 @@ class TPPBookRegistry: NSObject, TPPBookRegistrySyncing {
         // We need to update the notification badge to let the user know,
         // that his/her reservation is ready to be borrowed
         if UIApplication.shared.applicationIconBadgeNumber != readyBooks {
-          printToConsole(
-            .info,
-            "Number of new books ready to be borrowed: \(readyBooks)"
-          )
+          Log.info(#file, "Number of books ready to be borrowed: \(readyBooks).")
 
           UserNotificationService.shared.setAppIconBadge(readyBooks)
 
@@ -608,26 +588,17 @@ class TPPBookRegistry: NSObject, TPPBookRegistrySyncing {
   func syncSelected(
     completion: completionType? = nil
   ) {
-    printToConsole(
-      .info,
-      "Starting selected sync..."
-    )
+    Log.info(#file, "Book registry starting selected sync.")
 
     guard let selectionUrl = AccountsManager.shared.currentAccount?.selectionUrl
     else {
-      printToConsole(
-        .info,
-        "Book registry aborting selected sync, no URL for selection feed"
-      )
+      Log.warn(#file, "Book registry aborting selected sync: no selection feed URL.")
       completion?(nil, false)
       return
     }
 
     if syncUrl == selectionUrl {
-      printToConsole(
-        .info,
-        "Book registry skipping selected sync, already synced"
-      )
+      Log.debug(#file, "Book registry skipping selected sync: already synced.")
       completion?(nil, false)
       return
     }
@@ -635,10 +606,7 @@ class TPPBookRegistry: NSObject, TPPBookRegistrySyncing {
     state = .syncing
     syncUrl = selectionUrl
 
-    printToConsole(
-      .info,
-      "[SELECTED SYNC START] book registry state: \(self.state) and syncURL: \(syncUrl as URL?)"
-    )
+    Log.debug(#file, "[SELECTED SYNC START] Book registry state: \(self.state.logDescription), sync URL: \(syncUrl as URL?).")
 
     TPPOPDSFeed.withURL(selectionUrl, shouldResetCache: true) {
       feed, errorDocument in
@@ -648,35 +616,23 @@ class TPPBookRegistry: NSObject, TPPBookRegistrySyncing {
           self.state = .loaded
           self.syncUrl = nil
 
-          printToConsole(
-            .info,
-            "[SELECTED SYNC END] book registry state: \(self.state) and syncURL: \(self.syncUrl as URL?)"
-          )
+          Log.debug(#file, "[SELECTED SYNC END] Book registry state: \(self.state.logDescription), sync URL reset to nil.")
         }
 
         if self.syncUrl != selectionUrl {
-          printToConsole(
-            .info,
-            "Book registry aborting selected sync, syncURL mismatch"
-          )
+          Log.warn(#file, "Book registry aborting selected sync: sync URL mismatch.")
           completion?(nil, false)
           return
         }
 
         if let errorDocument = errorDocument {
-          printToConsole(
-            .info,
-            "Book registry aborting loans+holds sync, errorDocument created"
-          )
+          Log.warn(#file, "Book registry aborting selected sync: error document created.")
           completion?(errorDocument, false)
           return
         }
 
         guard let feed = feed else {
-          printToConsole(
-            .info,
-            "Book registry aborting selected sync, no feed"
-          )
+          Log.warn(#file, "Book registry aborting selected sync: no feed.")
           completion?(nil, false)
           return
         }
@@ -688,10 +644,7 @@ class TPPBookRegistry: NSObject, TPPBookRegistrySyncing {
             continue
           }
 
-          printToConsole(
-            .info,
-            "Book in selected feed: \(book.title)"
-          )
+          Log.debug(#file, "Processing book in selected feed: \(book.title)")
 
           if self.registry[book.identifier] != nil {
             // The selected book already exists in the book registry,
@@ -840,12 +793,9 @@ class TPPBookRegistry: NSObject, TPPBookRegistrySyncing {
 
     coverRegistry.pinThumbnailImageForBook(book)
 
-    printToConsole(
-      .info,
-      "Adding book to book registry "
-        + "with title: '\(book.title)' and "
-        + "with state: \(TPPBookStateHelper.stringValue(from: state)) and "
-        + "with selectionState: \(BookSelectionStateHelper.stringValue(from: selectionState))"
+    Log.debug(
+      #file,
+      "Adding book '\(book.title)' to registry with state: \(TPPBookStateHelper.stringValue(from: state)) and selection state: \(BookSelectionStateHelper.stringValue(from: selectionState))."
     )
 
     registry[book.identifier] = TPPBookRegistryRecord(
@@ -902,12 +852,9 @@ class TPPBookRegistry: NSObject, TPPBookRegistrySyncing {
       bookFromFeed: book
     )
 
-    printToConsole(
-      .info,
-      "Updating book in book registry "
-        + "with title: '\(book.title)' and "
-        + "with state: \(TPPBookStateHelper.stringValue(from: record.state)) and "
-        + "with selectionState: \(BookSelectionStateHelper.stringValue(from: selectionState))"
+    Log.debug(
+      #file,
+      "Updating book '\(book.title)' in registry with state: \(TPPBookStateHelper.stringValue(from: record.state)) and selection state: \(BookSelectionStateHelper.stringValue(from: selectionState))."
     )
 
     // TPPBookRegistryRecord.init() contains logics for correct record updates
@@ -1073,10 +1020,7 @@ class TPPBookRegistry: NSObject, TPPBookRegistrySyncing {
     // First check if the user is waiting for some books
     if heldBooks.count > 0 {
 
-      printToConsole(
-        .debug,
-        "User has books on hold: background fetch is needed"
-      )
+      Log.debug(#file, "User has books on hold: background fetch is needed.")
 
       // if user has one or more books on hold,
       // then a background fetch is needed
@@ -1084,10 +1028,7 @@ class TPPBookRegistry: NSObject, TPPBookRegistrySyncing {
       return true
     }
 
-    printToConsole(
-      .debug,
-      "User has no books on hold: background fetch is not needed"
-    )
+    Log.debug(#file, "User has no books on hold: background fetch is not needed.")
 
     // user has no books on hold,
     // no need to get new data quickly

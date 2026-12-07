@@ -96,8 +96,8 @@ completionHandler:(void (^)(TPPOPDSFeed *feed, NSDictionary *error))handler
       [TPPErrorLogger logErrorWithCode:TPPErrorCodeOpdsFeedNoData
                                 summary:@"NYPLOPDSFeed: no data from server"
                                metadata:@{
-                                 @"Request": [request loggableString],
-                                 @"Response": response ?: @"N/A",
+                                 @"request": [request loggableString],
+                                 @"responseType": response ? NSStringFromClass(response.class) : @"N/A",
                                }];
       TPPAsyncDispatch(^{handler(nil, nil);});
       return;
@@ -112,8 +112,6 @@ completionHandler:(void (^)(TPPOPDSFeed *feed, NSDictionary *error))handler
         // data containing "An internal error occurred" plain text.
         NSString *msg = [NSString stringWithFormat:@"Got %ld HTTP status with no error object.", (long)httpResp.statusCode];
 
-        NSString *dataString = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
-
         NSDictionary *problemDocDict = nil;
         if (response.isProblemDocument) {
           problemDocDict = [NSJSONSerialization JSONObjectWithData:data options:(NSJSONReadingOptions)0 error:nil];
@@ -125,7 +123,6 @@ completionHandler:(void (^)(TPPOPDSFeed *feed, NSDictionary *error))handler
                                  request:request
                                 response:response
                                 metadata:@{
-                                  @"receivedData": dataString ?: @"N/A",
                                   @"receivedDataLength (bytes)": @(data.length),
                                   @"problemDoc": problemDocDict ?: @"N/A",
                                   @"context": msg ?: @"N/A"
@@ -143,7 +140,7 @@ completionHandler:(void (^)(TPPOPDSFeed *feed, NSDictionary *error))handler
                                 summary:@"NYPLOPDSFeed: Failed to parse data as XML"
                                metadata:@{
                                  @"request": request.loggableString,
-                                 @"response": response ?: @"N/A",
+                                 @"responseType": response ? NSStringFromClass(response.class) : @"N/A",
                                }];
       // this error may be nil
       NSDictionary *error = [NSJSONSerialization JSONObjectWithData:data options:(NSJSONReadingOptions)0 error:nil];
@@ -158,7 +155,7 @@ completionHandler:(void (^)(TPPOPDSFeed *feed, NSDictionary *error))handler
                                 summary:@"NYPLOPDSFeed: Failed to parse XML as OPDS"
                                metadata:@{
                                  @"request": request.loggableString,
-                                 @"response": response ?: @"N/A",
+                                 @"responseType": response ? NSStringFromClass(response.class) : @"N/A",
                                }];
       TPPAsyncDispatch(^{handler(nil, nil);});
       return;

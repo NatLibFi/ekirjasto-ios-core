@@ -61,16 +61,15 @@ struct PreferencesView: View {
       .onChange(of: toggleState) { newValue in
         // User has now toggled the "Enable prefences" button
         
-        print("[PreferencesView] Current toggle state is \(toggleState) and the new value of toggle is \(newValue)")
+        Log.debug(#file, "Preferences toggle changed from \(toggleState) to \(newValue).")
         
         // Store the new value of the toggle
         // and save it to AppStorage
         enablePreferences = newValue
         
-        print(
-          enablePreferences
-            ? "[PreferencesView] App preferences enabled"
-            : "[PreferencesView] App prefences disabled"
+        Log.debug(
+          #file,
+          enablePreferences ? "App preferences enabled." : "App preferences disabled."
         )
         
         printCurrentTextSizePrefences()
@@ -91,7 +90,7 @@ struct PreferencesView: View {
         // and restore the toggle state
         toggleState = enablePreferences
         
-        print("[PreferencesView] Restoring this toggle state for view: \(toggleState)")
+        Log.debug(#file, "Restored app preferences toggle state: \(toggleState).")
       }
     }
   }
@@ -172,7 +171,7 @@ struct PreferencesView: View {
         }
         .onChange(of: fontMultiplier) { newValue in
           // User has changed the position of the slider
-          print("[PreferencesView] New value of text size slider: \(newValue)")
+          Log.debug(#file, "Text size slider changed to multiplier \(newValue).")
           
           if newValue == 1.25 {
             selectPercent = tsx.oneTwentyFive
@@ -202,7 +201,7 @@ struct PreferencesView: View {
   }
   
   func resetAppPrefences() {
-    print("[PreferencesView] Resetting app preferences to defaults")
+    Log.debug(#file, "Resetting app preferences to defaults.")
     resetLanguageToDefault()
     resetTextSizeToDefault()
   }
@@ -212,18 +211,15 @@ struct PreferencesView: View {
   }
   
   func resetTextSizeToDefault() {
-    print("[PreferencesView] Set text size to default")
+    Log.debug(#file, "Setting text size preference to the default.")
     selectPercent = "100%"
     fontMultiplier = 1.0
   }
   
   func printCurrentTextSizePrefences() {
-    print(
-      """
-      [PreferencesView] Current setFontSize: \(setFontSize)
-      [PreferencesView] Current fontMultiplier: \(fontMultiplier)
-      [PreferencesView] Current selectPercent: \(selectPercent)
-      """
+    Log.debug(
+      #file,
+      "Current text size settings: setFontSize=\(setFontSize), multiplier=\(fontMultiplier), percentage=\(selectPercent)."
     )
   }
 }

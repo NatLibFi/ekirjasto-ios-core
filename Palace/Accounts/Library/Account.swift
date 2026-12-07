@@ -507,7 +507,7 @@ protocol AccountLogoDelegate: AnyObject {
         withCode: .noURL,
         summary: "Failed to load authentication document because its URL is invalid",
         metadata: ["self.uuid": uuid,
-                   "urlString": authenticationDocumentUrl ?? "N/A"]
+                   "urlIsMissing": authenticationDocumentUrl == nil]
       )
       completion(false)
       return
@@ -541,7 +541,7 @@ protocol AccountLogoDelegate: AnyObject {
         withCode: .noURL,
         summary: "Failed to load authentication document because its URL is invalid",
         metadata: ["self.uuid": uuid,
-                   "urlString": urlString]
+                   "urlIsInvalid": true]
       )
       completion(document)
       return
@@ -554,13 +554,12 @@ protocol AccountLogoDelegate: AnyObject {
           document = try OPDS2AuthenticationDocument.fromData(serverData)
           completion(document)
         } catch (let error) {
-          let responseBody = String(data: serverData, encoding: .utf8)
           TPPErrorLogger.logError(
             withCode: .authDocParseFail,
             summary: "Authentication Document Data Parse Error",
             metadata: [
               "underlyingError": error,
-              "responseBody": responseBody ?? "N/A",
+              "responseDataLength": serverData.count,
               "url": url
             ]
           )

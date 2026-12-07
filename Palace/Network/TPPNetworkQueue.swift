@@ -238,9 +238,15 @@ final class NetworkQueue: NSObject {
       self.serialQueue.async {
         if let response = response as? HTTPURLResponse {
           if response.statusCode == 200 {
-            Log.info(#file, "Queued Request Upload: Success")
+            Log.debug(#file, "Queued request upload succeeded.")
             self.deleteRow(db, id: requestRow[self.sqlID])
+          } else {
+            Log.warn(#file, "Queued request upload returned status code \(response.statusCode).")
           }
+        } else if let error {
+          Log.warn(#file, "Queued request upload failed: \(error.localizedDescription)")
+        } else {
+          Log.warn(#file, "Queued request upload completed without an HTTP response.")
         }
         self.retryRequestCount -= 1
       }
@@ -252,7 +258,7 @@ final class NetworkQueue: NSObject {
   {
     let rowToDelete = sqlTable.filter(sqlID == id)
     if let _ = try? db.run(rowToDelete.delete()) {
-      Log.info(#file, "SQLite: deleted row from queue")
+      Log.debug(#file, "Deleted queued request from SQLite.")
     } else {
       Log.error(#file, "SQLite Error: Could not delete row")
     }

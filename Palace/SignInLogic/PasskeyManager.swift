@@ -74,7 +74,7 @@ class PasskeyManager : NSObject, ASAuthorizationControllerPresentationContextPro
         signature = cred.signature.toBase64URL()
         userHandle = String(decoding: cred.userID, as: UTF8.self)
       
-        //print("cred clientDataJson: \(String(data:cred.rawClientDataJSON, encoding: .utf8))")
+
       }
     }
     var type = "public-key"
@@ -135,7 +135,8 @@ class PasskeyManager : NSObject, ASAuthorizationControllerPresentationContextPro
       }
     }
     func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
-      print("auth error: \(error)")
+      Log.warn(#file, "Passkey registration authorization failed.")
+      Log.debug(#file, "Passkey registration authorization error: \(error.localizedDescription)")
       completion(nil)
     }
   }
@@ -158,7 +159,8 @@ class PasskeyManager : NSObject, ASAuthorizationControllerPresentationContextPro
       }
     }
     func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
-      print("auth error: \(error)")
+      Log.warn(#file, "Passkey login authorization failed.")
+      Log.debug(#file, "Passkey login authorization error: \(error.localizedDescription)")
       completion(nil)
     }
   }
@@ -197,7 +199,7 @@ class PasskeyManager : NSObject, ASAuthorizationControllerPresentationContextPro
   }
   
   deinit {
-      print("deinit!")
+      Log.debug(#file, "Passkey manager deinitialized")
   }
   
   
@@ -212,8 +214,11 @@ class PasskeyManager : NSObject, ASAuthorizationControllerPresentationContextPro
     //startRequest.httpBody = Data(content.utf8)
 
     URLSession.shared.dataTask(with: startRequest) { data, response, error in
-      print("passkey start error: \(error.debugDescription))")
-      print("passkey start result: \(String(data: data!, encoding: .utf8) ?? "")")
+      if let error {
+        Log.warn(#file, "Passkey login start request failed.")
+        Log.debug(#file, "Passkey login start request error: \(error.localizedDescription)")
+      }
+
       
       let httpResponse = response as! HTTPURLResponse
 
@@ -288,13 +293,16 @@ class PasskeyManager : NSObject, ASAuthorizationControllerPresentationContextPro
     let dataJson = try! String(data: JSONEncoder().encode(data),encoding: .utf8)
     let content = "{ \"id\" : \"\(data.id)\" ,\"data\" : \(dataJson!) }"
     finishRequest.httpBody = Data(content.utf8)
-    //print("login content: \(content)")
+
     URLSession.shared.dataTask(with: finishRequest) { _data,_response,_error in
-      print("passkey finish error: \(_error.debugDescription))")
-      print("passkey finish result: \(String(data: _data!, encoding: .utf8) ?? "")")
+      if let error = _error {
+        Log.warn(#file, "Passkey login finish request failed.")
+        Log.debug(#file, "Passkey login finish request error: \(error.localizedDescription)")
+      }
+
       
       if let httpResponse = _response as? HTTPURLResponse {
-        print("passkey status: \(httpResponse.statusCode)")
+        Log.debug(#file, "Passkey login finish response status code: \(httpResponse.statusCode)")
       }
       
       if let data = _data {

@@ -196,7 +196,7 @@
                                    @"HTTPstatusCode": @(httpResponse.statusCode ?: -1),
                                    @"mimeType": response.MIMEType ?: @"N/A",
                                    @"URL": self.URL ?: @"N/A",
-                                   @"response": response ?: @"N/A"
+                                   @"responseType": response ? NSStringFromClass(response.class) : @"N/A"
                                  }];
         [self showReloadViewWithMessage:
          NSLocalizedString(@"An error was encountered while parsing the server response.",

@@ -316,7 +316,7 @@ class TPPBaseReaderViewController: UIViewController, Loggable {
       return
     }
 
-    Log.info(#file, "Created bookmark: \(bookmark)")
+    Log.debug(#file, "Created bookmark: \(bookmark)")
 
     updateBookmarkButton(withState: true)
   }
@@ -423,7 +423,7 @@ class TPPBaseReaderViewController: UIViewController, Loggable {
 extension TPPBaseReaderViewController: NavigatorDelegate {
 
   func navigator(_ navigator: Navigator, locationDidChange locator: Locator) {
-    Log.info(#function, "R2 locator changed to: \(locator)")
+    Log.debug(#function, "R2 locator changed to: \(locator)")
 
     // Save location here only if VoiceOver is not running; it doesn't save exact location on page
     if !isVoiceOverRunning {

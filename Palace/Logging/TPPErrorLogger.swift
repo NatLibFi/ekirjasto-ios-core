@@ -148,7 +148,7 @@ fileprivate let nullString = "null"
     
     #if FEATURE_CRASH_REPORTING
     if let deviceID = UIDevice.current.identifierForVendor?.uuidString {
-      Crashlytics.crashlytics().setCustomValue(deviceID, forKey: "PalaceDeviceID")
+      Crashlytics.crashlytics().setCustomValue(deviceID.md5hex(), forKey: "PalaceDeviceID")
     }
     #endif
   }
@@ -249,7 +249,7 @@ fileprivate let nullString = "null"
     if let response = response as? HTTPURLResponse {
       metadata["responseStatusCode"] = response.statusCode
       metadata["responseMime"] = response.mimeType ?? nullString
-      metadata["responseHeaders"] = response.allHeaderFields
+      metadata["responseHeaderNames"] = response.allHeaderFields.keys.map { String(describing: $0) }
     }
     if let library = library {
       metadata["libraryUUID"] = library.uuid
@@ -257,7 +257,7 @@ fileprivate let nullString = "null"
     }
     let errorCode: Int
     if let problemDocument = problemDocument {
-      metadata["problemDocument"] = problemDocument.dictionaryValue
+      metadata.merge(safeProblemDocumentMetadata(problemDocument)) { _, newValue in newValue }
       errorCode = TPPErrorCode.loginErrorWithProblemDoc.rawValue
     } else {
       errorCode = TPPErrorCode.remoteLoginError.rawValue
@@ -396,7 +396,7 @@ fileprivate let nullString = "null"
                                  metadata: [String: Any]?) {
     var metadata = metadata ?? [String: Any]()
     if let response = response {
-      metadata["response"] = response
+      metadata["response"] = responseMetadata(response)
     }
     logError(withCode: code,
              summary: "Catalog VC Initialization",
@@ -417,13 +417,11 @@ fileprivate let nullString = "null"
                                           metadata: [String: Any]? = nil) {
     var metadata = metadata ?? [String: Any]()
     addAccountInfoToMetadata(&metadata)
-    metadata["url"] = url ?? nullString
+    metadata["url"] = url?.loggableString ?? nullString
     metadata["errorDescription"] = originalError.localizedDescription
     metadata[NSUnderlyingErrorKey] = originalError
     if let problemDocumentData = problemDocumentData {
-      if let problemDocString = String(data: problemDocumentData, encoding: .utf8) {
-        metadata["receivedProblemDocumentData"] = problemDocString
-      }
+      metadata["receivedProblemDocumentDataLength"] = problemDocumentData.count
     }
 
     let userInfo = additionalInfo(
@@ -447,6 +445,8 @@ fileprivate let nullString = "null"
     #if FEATURE_CRASH_REPORTING
     Crashlytics.crashlytics().record(error: error)
     #else
+    // Release-production does not enable FEATURE_CRASH_REPORTING, so keep this
+    // sanitized error as a Crashlytics breadcrumb instead of a non-fatal report.
     Log.error("LOG_ERROR", "\(error)")
     #endif
   }
@@ -473,10 +473,11 @@ fileprivate let nullString = "null"
       metadata["request"] = request.loggableString
     }
     if let response = response {
-      metadata["response"] = response
+      metadata["response"] = responseMetadata(response)
     }
     if let originalError = originalError {
-      Log.error(#file, "Error: \(originalError)")
+      let nsError = originalError as NSError
+      Log.error(#file, "Error domain: \(nsError.domain), code: \(nsError.code), description: \(nsError.localizedDescription)")
       metadata[NSUnderlyingErrorKey] = originalError
     }
 
@@ -604,13 +605,51 @@ fileprivate let nullString = "null"
   private class func addAccountInfoToMetadata(_ metadata: inout [String: Any]) {
     let currentLibrary = AccountsManager.shared.currentAccount
     metadata["currentAccountName"] = currentLibrary?.name ?? nullString
-    metadata["currentAccountUUID"] = currentLibrary?.uuid ?? nullString
-    metadata["currentAccountId (from UserDefaults)"] = AccountsManager.shared.currentAccountId ?? nullString
-    metadata["currentAccountCatalogURL"] = currentLibrary?.catalogUrl ?? nullString
-    metadata["currentAccountAuthDocURL"] = currentLibrary?.authenticationDocumentUrl ?? nullString
-    metadata["currentAccountLoansURL"] = currentLibrary?.loansUrl ?? nullString
-    metadata["currentAccountDetails"] = currentLibrary?.details?.debugDescription ?? nullString
     metadata["numAccounts"] = AccountsManager.shared.accounts().count
+
+    if let catalogURL = currentLibrary?.catalogUrl.flatMap(URL.init(string:)) {
+      metadata["catalogURL"] = catalogURL.loggableString
+    }
+    if let authenticationDocumentURL = currentLibrary?.authenticationDocumentUrl.flatMap(URL.init(string:)) {
+      metadata["authenticationDocumentURL"] = authenticationDocumentURL.loggableString
+    }
+    if let loansURL = currentLibrary?.loansUrl {
+      metadata["loansURL"] = loansURL.loggableString
+    }
+  }
+
+  /// Returns the allowlisted fields from a server problem document that are
+  /// useful for diagnosing an error. The instance URI and any extension fields
+  /// are intentionally excluded because they may contain request-specific data.
+  class func safeProblemDocumentMetadata(_ problemDocument: TPPProblemDocument) -> [String: Any] {
+    var metadata: [String: Any] = [:]
+    if let type = problemDocument.type {
+      metadata["serverErrorType"] = type
+    }
+    if let status = problemDocument.status {
+      metadata["serverErrorStatus"] = status
+    }
+    if let title = problemDocument.title {
+      metadata["serverErrorTitle"] = title
+    }
+    if let detail = problemDocument.detail {
+      metadata["serverErrorDetail"] = detail
+    }
+    return metadata
+  }
+
+  /// Extracts the small, non-content portion of a response that is useful for
+  /// diagnosing network errors. Response headers and body data are intentionally
+  /// excluded because they may contain credentials or personal information.
+  private class func responseMetadata(_ response: URLResponse) -> [String: Any] {
+    guard let httpResponse = response as? HTTPURLResponse else {
+      return ["responseType": String(describing: type(of: response))]
+    }
+
+    return [
+      "statusCode": httpResponse.statusCode,
+      "mimeType": httpResponse.mimeType ?? nullString
+    ]
   }
 
   /// Creates a dictionary with information to be logged in relation to an event.
@@ -621,7 +660,7 @@ fileprivate let nullString = "null"
   private class func additionalInfo(severity: TPPSeverity,
                                     message: String? = nil,
                                     metadata: [String: Any]? = nil) -> [String: Any] {
-    var dict = metadata ?? [:]
+    var dict = sanitizedMetadata(metadata ?? [:])
 
     dict["severity"] = severity.stringValue()
     if let message = message {
@@ -630,5 +669,54 @@ fileprivate let nullString = "null"
     }
 
     return dict
+  }
+
+  /// Removes or reduces sensitive values before metadata is sent to Crashlytics.
+  /// Keys that may contain credentials, personal data, book data, or other secrets
+  /// are replaced with a redaction marker. URLs and errors are converted to safe,
+  /// limited representations so their full contents are not uploaded accidentally.
+  private class func sanitizedMetadata(_ metadata: [String: Any]) -> [String: Any] {
+    let sensitiveKeyFragments = [
+      "authorization",
+      "barcode",
+      "book",
+      "cookie",
+      "credential",
+      "license",
+      "locator",
+      "password",
+      "pin",
+      "problem",
+      "requestbody",
+      "responsebody",
+      "profile",
+      "token",
+      "userID",
+      "deviceID"
+    ]
+
+    return metadata.reduce(into: [String: Any]()) { result, item in
+      let key = item.key
+      let normalizedKey = key.lowercased()
+
+      if sensitiveKeyFragments.contains(where: { normalizedKey.contains($0.lowercased()) }) {
+        result[key] = "[REDACTED]"
+        return
+      }
+
+      switch item.value {
+      case let url as URL:
+        result[key] = url.loggableString
+      case let request as URLRequest:
+        result[key] = request.loggableString
+      case let error as NSError:
+        result[key] = [
+          "domain": error.domain,
+          "code": error.code
+        ]
+      default:
+        result[key] = item.value
+      }
+    }
   }
 }

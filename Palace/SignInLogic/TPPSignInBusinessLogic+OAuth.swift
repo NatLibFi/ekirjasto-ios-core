@@ -27,7 +27,7 @@ extension TPPSignInBusinessLogic {
                                summary: "Malformed OAuth intermediary URL",
                                metadata: [
                                 "authMethod": selectedAuthentication?.methodDescription ?? "N/A",
-                                "OAUth Intermediary URL": oauthURL.absoluteString,
+                                "OAUth Intermediary URL": oauthURL.loggableString,
                                 "context": uiDelegate?.context ?? "N/A"])
       return
     }
@@ -42,7 +42,7 @@ extension TPPSignInBusinessLogic {
                                summary: "Unable to create URL for OAuth login",
                                metadata: [
                                 "authMethod": selectedAuthentication?.methodDescription ?? "N/A",
-                                "OAUth Intermediary URL": oauthURL.absoluteString,
+                                "OAUth Intermediary URL": oauthURL.loggableString,
                                 "redirectParam": redirectParam,
                                 "context": uiDelegate?.context ?? "N/A"])
       return
@@ -97,7 +97,7 @@ extension TPPSignInBusinessLogic {
         TPPErrorLogger.logError(withCode: .unrecognizedUniversalLink,
                                  summary: "Sign-in redirection error: missing payload",
                                  metadata: [
-                                  "loginURL": urlStr,
+                                  "loginURL": url.loggableString,
                                   "context": uiDelegate?.context ?? "N/A"])
         completion?(nil,
                     Strings.Error.loginErrorTitle,
@@ -112,7 +112,7 @@ extension TPPSignInBusinessLogic {
       TPPErrorLogger.logError(withCode: .unrecognizedUniversalLink,
                                summary: "Sign-in redirection error: payload not in fragment nor query params",
                                metadata: [
-                                "loginURL": urlStr,
+                                "loginURL": url.loggableString,
                                 "context": uiDelegate?.context ?? "N/A"])
       completion?(nil, nil, nil)
       return
@@ -146,7 +146,7 @@ extension TPPSignInBusinessLogic {
         TPPErrorLogger.logError(withCode: .authDataParseFail,
                                  summary: "Sign-in redirection error: Unable to parse auth info",
                                  metadata: [
-                                  "payloadDictionary": kvpairs,
+                                  "payloadKeys": kvpairs.keys.sorted(),
                                   "redirectURL": url,
                                   "context": uiDelegate?.context ?? "N/A"])
         completion?(nil, nil, nil)

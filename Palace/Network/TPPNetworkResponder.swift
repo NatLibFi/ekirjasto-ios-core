@@ -179,7 +179,7 @@ extension TPPNetworkResponder: URLSessionDataDelegate {
   private func logTaskCompletion(taskID: Int, startDate: Date, metadata: inout [String: Any]) {
     let elapsed = Date().timeIntervalSince(startDate)
     metadata["elapsedTime"] = elapsed
-    Log.info(#file, "Task \(taskID) completed, elapsed time: \(elapsed) sec")
+    Log.debug(#file, "Task \(taskID) completed in \(elapsed) seconds.")
   }
 
   
@@ -275,12 +275,11 @@ extension URLSessionTask {
       returnedError = error(fromProblemDocument: problemDoc)
       parseError = nil
       code = TPPErrorCode.problemDocAvailable
-      logMetadata["problemDocument"] = problemDoc.dictionaryValue
+      logMetadata.merge(TPPErrorLogger.safeProblemDocumentMetadata(problemDoc)) { _, newValue in newValue }
     } catch (let caughtParseError) {
       parseError = caughtParseError
       code = TPPErrorCode.parseProblemDocFail
-      let responseString = String(data: responseData, encoding: .utf8) ?? "N/A"
-      logMetadata["problemDocument (parse failed)"] = responseString
+      logMetadata["problemDocumentDataLength"] = responseData.count
       if let networkError = networkError as TPPUserFriendlyError? {
         returnedError = networkError
       } else {

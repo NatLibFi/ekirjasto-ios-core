@@ -80,7 +80,7 @@ class TPPLastReadPositionSynchronizer {
       .syncReadingPosition(ofBook: book.identifier, toURL: book.annotationsURL) { bookmark in
 
         guard let bookmark = bookmark else {
-          Log.info(#function, "No reading position annotation exists on the server for \(book.loggableShortString()).")
+          Log.debug(#function, "No reading position annotation exists on the server for the book.")
           completion(nil)
           return
         }
